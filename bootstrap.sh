@@ -35,4 +35,7 @@ if [[ -f "$REPO_DIR/private/rclone.conf" ]]; then
     echo "  linked ~/.config/rclone/rclone.conf"
 fi
 
-echo "==> Done! Run 'startx' to launch i3."
+echo "==> Adding $USER to docker/video/audio/input groups..."
+sudo usermod -aG docker,video,audio,input "$USER"
+
+echo "==> Done! Log out/in (for groups) and run 'startx' to launch i3."

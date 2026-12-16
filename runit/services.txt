@@ -5,3 +5,4 @@ chronyd
 socklog-unix
 nanoklogd
 sshd
+docker

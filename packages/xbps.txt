@@ -1,12 +1,17 @@
-# Base & build
+# Core & build
 base-devel
 git
 github-cli
 curl
 wget
 openssh
+rsync
 rclone
 stow
+unzip
+tar
+zstd
+p7zip
 
 # System services (runit)
 dbus
@@ -17,6 +22,48 @@ socklog-void
 pipewire
 wireplumber
 
+# Networking (use-forever CLI)
+iproute2
+bind-utils
+mtr
+nmap
+tcpdump
+socat
+wireguard-tools
+ethtool
+
+# Disk & system diagnostics
+parted
+gptfdisk
+e2fsprogs
+btrfs-progs
+dosfstools
+ncdu
+smartmontools
+lsof
+pciutils
+usbutils
+htop
+btop
+strace
+sysstat
+
+# Containers
+docker
+docker-compose
+
+# SWE / Languages / DB clients
+go
+python3
+python3-pip
+nodejs
+cmake
+pkg-config
+clang
+gdb
+sqlite
+postgresql-client
+
 # Xorg & i3 (minimal)
 xorg-minimal
 xinit
@@ -26,6 +73,9 @@ xrandr
 i3
 i3status
 dmenu
+maim
+feh
+pamixer
 font-misc-misc
 dejavu-fonts-ttf
 noto-fonts-ttf
@@ -39,6 +89,6 @@ ripgrep
 fd
 fzf
 jq
-htop
-unzip
-tar
+eza
+bat
+tree

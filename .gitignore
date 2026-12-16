@@ -1,0 +1,8 @@
+# Private secrets, keys, tokens, and local agent context (NEVER commit)
+private/
+*.key
+*.pem
+*.p12
+.env
+.env.*
+rclone.conf

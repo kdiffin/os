@@ -1,0 +1,44 @@
+# Base & build
+base-devel
+git
+github-cli
+curl
+wget
+openssh
+rclone
+stow
+
+# System services (runit)
+dbus
+elogind
+NetworkManager
+chrony
+socklog-void
+pipewire
+wireplumber
+
+# Xorg & i3 (minimal)
+xorg-minimal
+xinit
+xsetroot
+xclip
+xrandr
+i3
+i3status
+dmenu
+font-misc-misc
+dejavu-fonts-ttf
+noto-fonts-ttf
+
+# CLI-first & agent-first core
+ghostty
+tmux
+neovim
+zsh
+ripgrep
+fd
+fzf
+jq
+htop
+unzip
+tar

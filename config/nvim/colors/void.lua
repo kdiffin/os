@@ -36,7 +36,7 @@ end
 hl("Normal", { fg = c.fg, bg = c.bg })
 hl("NormalNC", { fg = c.fg, bg = c.bg })
 hl("NormalFloat", { fg = c.fg, bg = c.surface })
-hl("FloatBorder", { fg = c.border, bg = c.surface })
+hl("FloatBorder", { fg = c.float_border, bg = c.surface })
 hl("FloatTitle", { fg = c.bright, bg = c.surface, bold = true })
 hl("VoidFloatNormal", { fg = c.fg, bg = c.bg })
 hl("VoidFloatBorder", { fg = c.float_border, bg = c.bg })

@@ -331,3 +331,6 @@ end
 
 map({ "n", "t" }, "<C-/>", toggle_terminal, { desc = "Toggle floating terminal" })
 map({ "n", "t" }, "<C-_>", toggle_terminal, { desc = "Toggle floating terminal" })
+
+-- Native LSP (zero-plugin Neovim 0.13)
+require("lsp")

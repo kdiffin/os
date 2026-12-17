@@ -64,6 +64,15 @@ gdb
 sqlite
 postgresql-client
 
+# LSP servers
+gopls
+clang-tools-extra
+pyright
+yaml-language-server
+markdown-oxide
+bash-language-server
+lua-language-server
+
 # Login manager (greetd)
 greetd
 tuigreet

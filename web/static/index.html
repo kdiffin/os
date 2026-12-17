@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>void-os // system dependency map</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-block">
+      <h1>void-os // architecture &amp; dependency map</h1>
+      <p class="subtitle">minimal void linux (glibc) + runit + xorg + i3 + ghostty + bash — live from <code>~/os</code></p>
+    </div>
+    <div class="topbar-actions">
+      <span id="summary-stats" class="stats">[loading...]</span>
+      <button id="reset-btn" class="btn" type="button">[reset focus]</button>
+      <button id="theme-btn" class="btn" type="button">[light]</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="section-head">
+        <h2>1. system dependency graph</h2>
+        <div class="legend">
+          <span class="leg-item"><i class="swatch sw-sel"></i> selected</span>
+          <span class="leg-item"><i class="swatch sw-dep"></i> depends on</span>
+          <span class="leg-item"><i class="swatch sw-use"></i> used by</span>
+          <span class="leg-hint">click any box to trace connections</span>
+        </div>
+      </div>
+
+      <div id="diagram-wrap" class="diagram-wrap">
+        <svg id="edge-layer" class="edge-layer" aria-hidden="true"></svg>
+        <div id="diagram-grid" class="diagram-grid"></div>
+      </div>
+
+      <div id="inspector" class="inspector">
+        <div class="inspector-empty">
+          select any box above to inspect its role, config path, keybindings, upstream dependencies, and downstream consumers.
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <div class="section-head">
+          <h2>2. dotfiles symlink map</h2>
+          <span class="muted">managed by <code>./bootstrap.sh --links</code> &amp; <code>os-reconcile</code></span>
+        </div>
+        <table class="tbl" id="links-table">
+          <thead>
+            <tr>
+              <th>name</th>
+              <th>repo source</th>
+              <th>live path</th>
+              <th>status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <h2>3. runit services &amp; bin scripts</h2>
+          <span class="muted"><code>/etc/sv</code> &rarr; <code>/var/service</code></span>
+        </div>
+        <table class="tbl" id="services-table">
+          <thead>
+            <tr>
+              <th>service</th>
+              <th>role</th>
+              <th>status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="sub-block">
+          <h3>personal scripts (<code>~/os/bin</code>)</h3>
+          <ul id="scripts-list" class="plain-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>4. packages ledger (<code>packages/xbps.txt</code>)</h2>
+        <div class="pkg-controls">
+          <input id="pkg-search" class="search-input" type="search" placeholder="filter packages (press /)..." autocomplete="off">
+          <div id="pkg-cats" class="cat-tabs"></div>
+        </div>
+      </div>
+      <div id="pkg-grid" class="pkg-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>pure html + css + js served by go stdlib (<code>~/os/web</code>)</span>
+    <span>press <code>esc</code> to clear selection &middot; press <code>/</code> to filter packages</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

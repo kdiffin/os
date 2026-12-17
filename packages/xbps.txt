@@ -72,10 +72,14 @@ xclip
 xrandr
 i3
 i3status
+i3lock
 dmenu
+dunst
+libnotify
 maim
 feh
 pamixer
+brightnessctl
 flatpak
 font-misc-misc
 dejavu-fonts-ttf
@@ -85,6 +89,7 @@ noto-fonts-ttf
 ghostty
 tmux
 neovim
+lazygit
 bash-completion
 ripgrep
 fd

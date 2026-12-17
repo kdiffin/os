@@ -74,19 +74,25 @@ Log in as `kdiffin`.
 - `Super + Enter`: Open Ghostty terminal
 - `Super + d`: Open `dmenu` launcher
 - `Super + Shift + q`: Close window
+- `Super + Shift + s` / `Print`: Screenshot selection / full screen to clipboard
+- `Super + Shift + x`: Lock screen (`i3lock`)
 - `Super + h/j/k/l`: Move focus
 - `Super + Shift + h/j/k/l`: Move window
 - `Super + b` / `Super + v`: Split next window side by side / stacked
 - `Super + e`: Toggle split direction
 - `Super + 1..9`: Switch workspace
+- `Super + Shift + r`: Restart `i3` (reload bar/config)
 - `Super + Shift + e`: Exit `i3`
+- Media / brightness keys: Volume (`pamixer`) and backlight (`brightnessctl`)
 - Run Obsidian: `flatpak run md.obsidian.Obsidian`
 
-## 6. Shell Shortcuts (`bash`)
+## 6. Shell & Tools (`bash`)
 
 - `Ctrl + r`: Fuzzy history search (`fzf`)
-- `Ctrl + t`: Fuzzy file search (`fzf` + `fd`)
+- `Ctrl + t`: Fuzzy file search with `bat` preview (`fzf` + `fd`)
 - `Alt + c`: Fuzzy directory jump (`fzf`)
+- `ff` / `frg <text>`: Fuzzy find file or code (`rg`) and open in `nvim`
+- `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
-- `rg <text>`: Fast code search (`ripgrep`)
-- Relink dotfiles: `cd ~/os && ./bootstrap.sh --links`
+- `os-reconcile --status` / `--sync` / `--watch`: Verify and sync dotfiles
+- `os-map`: Start the Go system dependency map on `http://127.0.0.1:8080`

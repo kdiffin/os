@@ -6,14 +6,27 @@ font pango:monospace 10
 # Solid gray background
 exec_always --no-startup-id xsetroot -solid "#2e2e2e"
 
-# Audio (pipewire)
+# Audio (pipewire) & notifications (dunst)
 exec --no-startup-id pipewire
 exec --no-startup-id wireplumber
+exec --no-startup-id dunst
 
 # Terminal & launcher
 bindsym $mod+Return exec ghostty
 bindsym $mod+d exec dmenu_run -nb "#2e2e2e" -nf "#d0d0d0" -sb "#4a4a4a" -sf "#ffffff"
 bindsym $mod+Shift+q kill
+
+# Screenshots (maim + xclip) & lock screen (i3lock)
+bindsym $mod+Shift+s exec --no-startup-id sh -c 'maim -s | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Selection copied to clipboard"'
+bindsym Print exec --no-startup-id sh -c 'maim | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Screen copied to clipboard"'
+bindsym $mod+Shift+x exec --no-startup-id i3lock -c 2e2e2e
+
+# Media & brightness keys
+bindsym XF86AudioRaiseVolume exec --no-startup-id pamixer -i 5
+bindsym XF86AudioLowerVolume exec --no-startup-id pamixer -d 5
+bindsym XF86AudioMute exec --no-startup-id pamixer -t
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
 
 # Vim-style focus
 bindsym $mod+h focus left
@@ -84,7 +97,7 @@ client.unfocused        #2e2e2e #242424 #777777 #2e2e2e   #2e2e2e
 
 # Minimal status bar
 bar {
-    status_command i3status
+    status_command i3status -c ~/.config/i3status/config
     position bottom
     colors {
         background #242424

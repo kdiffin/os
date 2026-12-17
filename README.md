@@ -12,8 +12,9 @@ It uses `runit`, `Xorg`, `i3`, `Ghostty`, and `bash`.
 - `packages/xbps.txt`: List of Void Linux packages to install.
 - `runit/services.txt`: List of `runit` services to enable.
 - `runit/custom/`: Custom `runit` service scripts.
-- `config/`: Configuration files for `bash`, `i3`, `ghostty`, `tmux`, `nvim`, `git`, and `xinit`.
-- `bin/`: Personal shell scripts (added to `PATH` by `.bashrc`).
+- `config/`: Configuration files for `bash`, `dunst`, `ghostty`, `git`, `i3`, `i3status`, `nvim`, `tmux`, and `xinit`.
+- `bin/`: Personal shell scripts (`os-reconcile`, `os-map`), added to `PATH` by `.bashrc`.
+- `web/`: Go static web app that renders the system dependency map (`os-map`).
 - `private/`: Local folder for secrets, keys, and `rclone.conf`. Git ignores this folder.
 
 ## Setup on a Fresh Void Linux Install
@@ -38,20 +39,24 @@ It uses `runit`, `Xorg`, `i3`, `Ghostty`, and `bash`.
 
 ## Dotfiles Workflow
 
-Save all permanent configuration changes in this repository:
+All configs in `~/os/config/` are symlinked to `~/.config/` or `~`. When you edit a linked file, you edit the repository file directly.
 
-1. Put `~/.config/<app>` configs in `~/os/config/<app>/`.
-2. Put home dotfiles (like `.bashrc`, `.bash_profile`, `.xinitrc`) in `~/os/config/<group>/` and add their symlink to `bootstrap.sh`.
-3. Run the link-only mode after adding a new dotfile:
+1. Run `./bootstrap.sh --links` only when you add a new config folder or home dotfile.
+2. Check symlinks, package/service drift, and git changes:
    ```sh
-   cd ~/os && ./bootstrap.sh --links
+   os-reconcile --status
    ```
-4. Commit and push your changes:
+3. Auto-fix links and commit changes (never commits `private/`):
    ```sh
-   cd ~/os
-   git add -A
-   git commit -m "Describe the change"
-   git push
+   os-reconcile --sync
+   ```
+4. Run a continuous reconciliation loop (every 5 minutes):
+   ```sh
+   os-reconcile --watch 300
+   ```
+5. Open the interactive dependency map web app on `http://127.0.0.1:8080`:
+   ```sh
+   os-map
    ```
 
 ## Terminal and Shell Defaults

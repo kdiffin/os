@@ -7,6 +7,9 @@ echo "==> Installing Void packages..."
 PKGS=$(grep -vE '^\s*(#|$)' "$REPO_DIR/packages/xbps.txt")
 sudo xbps-install -Sy $PKGS
 
+echo "==> Disabling conflicting network services (dhcpcd/wpa_supplicant)..."
+sudo rm -f /var/service/dhcpcd /var/service/wpa_supplicant
+
 echo "==> Enabling runit services..."
 while IFS= read -r svc; do
     [[ -z "$svc" || "$svc" =~ ^# ]] && continue
@@ -15,6 +18,10 @@ while IFS= read -r svc; do
         echo "  enabled $svc"
     fi
 done < "$REPO_DIR/runit/services.txt"
+
+echo "==> Installing Obsidian via Flatpak..."
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install -y flathub md.obsidian.Obsidian
 
 echo "==> Linking configs into ~/.config..."
 mkdir -p "$HOME/.config"

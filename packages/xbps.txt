@@ -76,6 +76,7 @@ dmenu
 maim
 feh
 pamixer
+flatpak
 font-misc-misc
 dejavu-fonts-ttf
 noto-fonts-ttf

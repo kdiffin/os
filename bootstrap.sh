@@ -20,8 +20,8 @@ while IFS= read -r svc; do
 done < "$REPO_DIR/runit/services.txt"
 
 echo "==> Installing Obsidian via Flatpak..."
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install -y flathub md.obsidian.Obsidian
+flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak --user install -y flathub md.obsidian.Obsidian
 
 echo "==> Linking configs into ~/.config..."
 mkdir -p "$HOME/.config"

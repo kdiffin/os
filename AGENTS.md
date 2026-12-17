@@ -6,7 +6,7 @@ Read this file before you change the system.
 
 - Operating system: Void Linux (glibc).
 - Shell: `bash`.
-- Window manager: `i3` on `Xorg` with a `#2e2e2e` gray Void Linux wallpaper (`config/wallpaper/void-gray.png`).
+- Window manager: `i3` on `Xorg` with a `#242424` gray Void Linux wallpaper (`config/wallpaper/void-gray.png`).
 - Terminal: `ghostty` with `tmux`.
 - Editor: `neovim`.
 - Package manager: `xbps`.

@@ -1,4 +1,4 @@
 #!/bin/sh
-xsetroot -solid "#2e2e2e"
+xsetroot -solid "#242424"
 feh --no-fehbg --bg-fill "$HOME/.config/wallpaper/void-gray.png"
 exec i3

@@ -1,104 +1,35 @@
 #!/usr/bin/env bash
-# Minimal Void-themed screen lock (matches dark #242424 and Plan 9 light #efefea).
+# Minimal Void-themed screen lock (dark #1c1c1c / Plan 9 light #e6e6e0).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
 theme="dark"
-for theme_file in "$HOME/.config/theme/current" "$REPO_DIR/config/theme/current"; do
-    if [[ -r "$theme_file" ]]; then
-        read -r theme < "$theme_file" || true
-        break
-    fi
+for f in "$HOME/.config/theme/current" "$REPO_DIR/config/theme/current"; do
+    [[ -r "$f" ]] && { read -r theme < "$f" || true; break; }
 done
 
-case "$theme" in
-    dark|light) ;;
-    *) theme="dark" ;;
-esac
-
 if [[ "$theme" == "light" ]]; then
-    BG="efefea"
-    IMG_NAME="void-light.png"
-    INSIDE="efefea00"
-    RING="555555ff"
-    KEYHL="1a1a1aff"
-    BSHL="6e6e68ff"
-    VERIF="2b6b47ff"
-    WRONG="9c3030ff"
-    TIME="1a1a1aff"
-    DATE="6e6e68ff"
-    SEP="efefeaff"
+    BG="e6e6e0"; IMG_NAME="lock-light.png"
+    BAR="9a9a94ff"; KEY="1a1a1aff"; VERIF="2b6b47ff"; WRONG="9c3030ff"
 else
-    BG="242424"
-    IMG_NAME="void-gray.png"
-    INSIDE="24242400"
-    RING="555555ff"
-    KEYHL="ffffffff"
-    BSHL="888888ff"
-    VERIF="78a88cff"
-    WRONG="c28e8eff"
-    TIME="d0d0d0ff"
-    DATE="888888ff"
-    SEP="242424ff"
+    BG="1c1c1c"; IMG_NAME="lock-dark.png"
+    BAR="555555ff"; KEY="ffffffff"; VERIF="78a88cff"; WRONG="c28e8eff"
 fi
 
 IMG=""
-for candidate in "$HOME/.config/wallpaper/$IMG_NAME" "$REPO_DIR/config/wallpaper/$IMG_NAME"; do
-    if [[ -f "$candidate" ]]; then
-        IMG="$candidate"
-        break
-    fi
+for p in "$HOME/.config/wallpaper/$IMG_NAME" "$REPO_DIR/config/wallpaper/$IMG_NAME"; do
+    [[ -f "$p" ]] && { IMG="$p"; break; }
 done
 
-# Detect i3lock-color (drop-in replacement for i3lock in Void repos)
-i3lock_help="$(i3lock --help 2>&1 || true)"
-if [[ "$i3lock_help" == *"--ring-color"* ]]; then
-    args=(
-        -c "$BG"
-        --ignore-empty-password
-        --indicator
-        --clock
-        --radius=110
-        --ring-width=3
-        --inside-color="$INSIDE"
-        --ring-color="$RING"
-        --line-color=00000000
-        --separator-color="$SEP"
-        --keyhl-color="$KEYHL"
-        --bshl-color="$BSHL"
-        --insidever-color="$INSIDE"
-        --ringver-color="$VERIF"
-        --verif-color="$VERIF"
-        --insidewrong-color="$INSIDE"
-        --ringwrong-color="$WRONG"
-        --wrong-color="$WRONG"
-        --time-color="$TIME"
-        --date-color="$DATE"
-        --layout-color="$DATE"
-        --time-str="%H:%M"
-        --date-str="%a %b %d"
-        --time-font="monospace"
-        --date-font="monospace"
-        --verif-font="monospace"
-        --wrong-font="monospace"
-        --time-size=32
-        --date-size=13
-        --verif-size=14
-        --wrong-size=14
-        --verif-text="..."
-        --wrong-text="wrong"
-        --noinput-text=""
-    )
-    if [[ -n "$IMG" ]]; then
-        args+=(-i "$IMG" --fill)
-    fi
-    exec i3lock "${args[@]}" "$@"
+help_out="$(i3lock --help 2>&1 || true)"
+if [[ "$help_out" == *"--bar-indicator"* ]]; then
+    bg_args=(-c "$BG")
+    [[ -n "$IMG" ]] && bg_args=(-i "$IMG" --fill)
+    exec i3lock -e "${bg_args[@]}" --bar-indicator --bar-base-width=2 \
+        --bar-color="$BAR" --keyhl-color="$KEY" --bshl-color="$BAR" \
+        --ringver-color="$VERIF" --ringwrong-color="$WRONG" \
+        --verif-color="$VERIF" --wrong-color="$WRONG" "$@"
 fi
 
-# Fallback: stock i3lock (clean Void wallpaper + ignore empty password + no neon ring)
-args=(-c "$BG" -e -u)
-if [[ -n "$IMG" ]]; then
-    args+=(-i "$IMG")
-fi
-exec i3lock "${args[@]}" "$@"
+[[ -n "$IMG" ]] && exec i3lock -e -i "$IMG" "$@"
+exec i3lock -e -c "$BG" "$@"

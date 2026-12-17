@@ -97,7 +97,7 @@ client.unfocused        #2e2e2e #242424 #777777 #2e2e2e   #2e2e2e
 
 # Minimal status bar
 bar {
-    status_command i3status
+    status_command i3status -c ~/.config/i3status/config
     position bottom
     colors {
         background #242424

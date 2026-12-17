@@ -8,13 +8,14 @@ exec --no-startup-id pipewire
 exec --no-startup-id wireplumber
 exec --no-startup-id dunst
 
-# Terminal & window close (dmenu launcher & lock screen are in theme.conf)
+# Terminal & window close (dmenu launcher is in theme.conf)
 bindsym $mod+Return exec ghostty
 bindsym $mod+Shift+q kill
 
-# Screenshots (maim + xclip)
+# Screenshots (maim + xclip) & lock screen (os-lock)
 bindsym $mod+Shift+s exec --no-startup-id sh -c 'maim -s | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Selection copied to clipboard"'
 bindsym Print exec --no-startup-id sh -c 'maim | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Screen copied to clipboard"'
+bindsym $mod+Shift+x exec --no-startup-id $HOME/os/bin/os-lock
 
 # Media & brightness keys
 bindsym XF86AudioRaiseVolume exec --no-startup-id pamixer -i 5
@@ -85,5 +86,5 @@ default_border pixel 1
 default_floating_border pixel 1
 hide_edge_borders smart
 
-# Theme (wallpaper, dmenu, lock color, window colors, bar; switched via os-theme)
+# Theme (wallpaper, dmenu, window colors, bar; switched via os-theme)
 include ~/.config/i3/theme.conf

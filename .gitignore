@@ -6,3 +6,4 @@ private/
 .env
 .env.*
 rclone.conf
+nvim.log

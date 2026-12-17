@@ -34,9 +34,13 @@ fi
 
 # Minimal Void PS1 & fzf theme (adapts live to ~/.config/theme/current)
 PROMPT_DIRTRIM=3
+_LAST_VOID_THEME=""
 
 _apply_fzf_theme() {
-    if [[ "${1:-dark}" == "light" ]]; then
+    local theme="${1:-dark}"
+    [[ "$theme" == "$_LAST_VOID_THEME" ]] && return
+    _LAST_VOID_THEME="$theme"
+    if [[ "$theme" == "light" ]]; then
         export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=sharp --color=bg:#efefea,bg+:#d4d4cc,fg:#1a1a1a,fg+:#000000,hl:#2b6b47,hl+:#000000,info:#6e6e68,prompt:#000000,pointer:#000000,marker:#2b6b47,spinner:#2b6b47,header:#6e6e68,border:#9a9a94,gutter:#efefea'
     else
         export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=sharp --color=bg+:#3a3a3a,fg:#d0d0d0,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#666666,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,header:#666666,border:#4a4a4a'
@@ -48,9 +52,10 @@ _set_ps1() {
     local theme="dark"
     local theme_file="${XDG_CONFIG_HOME:-$HOME/.config}/theme/current"
     if [[ -r "$theme_file" ]]; then
-        read -r theme < "$theme_file"
+        read -r theme < "$theme_file" || true
     fi
-    _apply_fzf_theme "$theme"
+    [[ "$theme" == "light" ]] || theme="dark"
+    [[ "$theme" != "$_LAST_VOID_THEME" ]] && _apply_fzf_theme "$theme"
 
     local reset='\[\e[0m\]'
     local path_color='\[\e[1;37m\]'

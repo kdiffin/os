@@ -3,7 +3,8 @@
 # Font (uses Ghostty's embedded JetBrains Mono + Nerd Font glyphs)
 font-size = 10
 
-# Window: no titlebar, no tabs, minimal frame for i3
+# Window: single-instance for live config reload, no titlebar, no tabs, minimal frame for i3
+gtk-single-instance = true
 window-decoration = none
 gtk-titlebar = false
 gtk-tabs-location = hidden

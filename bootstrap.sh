@@ -49,6 +49,11 @@ if [[ -f "$REPO_DIR/system/tlp/99-void-minimal.conf" ]]; then
     sudo install -Dm644 "$REPO_DIR/system/tlp/99-void-minimal.conf" /etc/tlp.d/99-void-minimal.conf
 fi
 
+if [[ -f "$REPO_DIR/system/xorg/30-touchpad.conf" ]]; then
+    echo "==> Installing Xorg touchpad configuration..."
+    sudo install -Dm644 "$REPO_DIR/system/xorg/30-touchpad.conf" /etc/X11/xorg.conf.d/30-touchpad.conf
+fi
+
 echo "==> Enabling runit services..."
 while IFS= read -r svc; do
     [[ -z "$svc" || "$svc" =~ ^# ]] && continue

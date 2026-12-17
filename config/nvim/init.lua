@@ -1,2 +1,311 @@
--- bootstrap lazy.nvim, LazyVim and your plugins
-require("config.lazy")
+-- Stock, zero-plugin Neovim configuration for Void Linux.
+
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+-- Ensure local colors/ loads even when invoked with `nvim -u <path>/init.lua`.
+local config_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+if not vim.tbl_contains(vim.opt.rtp:get(), config_dir) then
+  vim.opt.rtp:prepend(config_dir)
+end
+
+-- Options
+local opt = vim.opt
+opt.termguicolors = true
+opt.number = true
+opt.relativenumber = true
+opt.signcolumn = "yes"
+opt.cursorline = true
+opt.scrolloff = 6
+opt.ignorecase = true
+opt.smartcase = true
+opt.incsearch = true
+opt.hlsearch = true
+opt.splitright = true
+opt.splitbelow = true
+opt.undofile = true
+opt.swapfile = false
+opt.clipboard = "unnamedplus"
+opt.updatetime = 250
+opt.expandtab = true
+opt.shiftwidth = 4
+opt.tabstop = 4
+opt.smartindent = true
+opt.grepprg = "rg --vimgrep --smart-case"
+opt.grepformat = "%f:%l:%c:%m"
+opt.path:append("**")
+opt.wildmenu = true
+opt.wildignore:append({ "*/.git/*", "*/node_modules/*" })
+opt.laststatus = 2
+opt.showmode = false
+opt.fillchars = { eob = " " }
+
+-- Netrw
+vim.g.netrw_banner = 0
+vim.g.netrw_liststyle = 0
+vim.g.netrw_winsize = 25
+
+-- Colorscheme
+vim.cmd.colorscheme("void")
+
+-- Minimal native statusline (Void gray & white)
+local mode_names = {
+  n = "NORMAL",
+  no = "OP-PENDING",
+  v = "VISUAL",
+  V = "V-LINE",
+  ["\22"] = "V-BLOCK",
+  s = "SELECT",
+  S = "S-LINE",
+  ["\19"] = "S-BLOCK",
+  i = "INSERT",
+  ic = "INSERT",
+  R = "REPLACE",
+  Rv = "V-REPLACE",
+  c = "COMMAND",
+  t = "TERMINAL",
+}
+
+function _G.void_statusline_mode()
+  local m = vim.api.nvim_get_mode().mode
+  return mode_names[m] or m:upper()
+end
+
+opt.statusline = table.concat({
+  "%#StatusLineMode# %{v:lua.void_statusline_mode()} ",
+  "%#StatusLine# %f %m%r",
+  "%=",
+  "%#StatusLineDim#%{&filetype != '' ? &filetype : 'plain'} ",
+  "%#StatusLine# %l:%c ",
+  "%#StatusLineDim# %p%% ",
+})
+
+-- Autocmds
+local augroup = vim.api.nvim_create_augroup("void_config", { clear = true })
+
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  group = augroup,
+  pattern = { "*.gohtml", "*.tmpl" },
+  callback = function()
+    vim.bo.filetype = "html"
+  end,
+})
+
+vim.api.nvim_create_autocmd("QuickFixCmdPost", {
+  group = augroup,
+  pattern = "[^l]*",
+  command = "cwindow",
+})
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = augroup,
+  callback = function()
+    vim.hl.on_yank({ timeout = 150 })
+  end,
+})
+
+-- Keymaps
+local map = vim.keymap.set
+
+-- Window navigation
+map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
+map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
+map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
+map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+
+-- Toggle netrw
+map("n", "<leader>e", function()
+  if vim.bo.filetype == "netrw" then
+    if not pcall(vim.cmd, "Rexplore") then
+      pcall(vim.cmd, "b#")
+    end
+  else
+    vim.cmd("Explore")
+  end
+end, { desc = "Toggle file explorer" })
+
+-- Save, quit, clear search highlight
+map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save buffer" })
+map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Quit window" })
+map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+
+-- Find & grep
+map("n", "<leader>f", ":find ", { desc = "Find file" })
+map("n", "<leader>g", ":grep ", { desc = "Grep with ripgrep" })
+
+-- Move selected lines in visual mode
+map("v", "J", ":m '>+1<CR>gv=gv", { silent = true, desc = "Move selection down" })
+map("v", "K", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move selection up" })
+
+-- Keep cursor centered on search and half-page jumps
+map("n", "n", "nzzzv", { desc = "Next search result centered" })
+map("n", "N", "Nzzzv", { desc = "Previous search result centered" })
+map("n", "<C-d>", "<C-d>zz", { desc = "Half-page down centered" })
+map("n", "<C-u>", "<C-u>zz", { desc = "Half-page up centered" })
+
+-- Buffer navigation
+map("n", "<leader>bn", "<cmd>bnext<CR>", { desc = "Next buffer" })
+map("n", "<leader>bp", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
+map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Delete buffer" })
+
+-- Floating UI helpers (Void sharp borders)
+local function open_float(buf, opts)
+  opts = opts or {}
+  local width = math.max(40, math.floor(vim.o.columns * (opts.width or 0.85)))
+  local height = math.max(12, math.floor((vim.o.lines - vim.o.cmdheight) * (opts.height or 0.75)))
+  local row = math.max(0, math.floor((vim.o.lines - vim.o.cmdheight - height) / 2))
+  local col = math.max(0, math.floor((vim.o.columns - width) / 2))
+
+  local win = vim.api.nvim_open_win(buf, true, {
+    relative = "editor",
+    width = width,
+    height = height,
+    row = row,
+    col = col,
+    style = "minimal",
+    border = "single",
+    title = opts.title and (" " .. opts.title .. " ") or nil,
+    title_pos = opts.title and "left" or nil,
+  })
+  vim.wo[win].winhighlight = "Normal:VoidFloatNormal,FloatBorder:VoidFloatBorder,FloatTitle:VoidFloatTitle"
+  return win
+end
+
+local fzf_theme = table.concat({
+  "--layout=reverse",
+  "--border=none",
+  "--color=bg:#242424,bg+:#3a3a3a,fg:#e6e6e6,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#8a8a8a,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,border:#4a4a4a,gutter:#242424",
+}, " ")
+
+local function run_fzf_picker(cmd_builder, title, on_select)
+  local prev_win = vim.api.nvim_get_current_win()
+  local tmp = vim.fn.tempname()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].bufhidden = "wipe"
+  vim.bo[buf].buflisted = false
+
+  local win = open_float(buf, { width = 0.88, height = 0.80, title = title })
+  local shell_cmd = cmd_builder(vim.fn.shellescape(tmp))
+
+  vim.fn.jobstart({ "sh", "-c", shell_cmd }, {
+    term = true,
+    on_exit = function()
+      vim.schedule(function()
+        if vim.api.nvim_win_is_valid(win) then
+          if vim.api.nvim_get_current_win() == win then
+            vim.cmd("stopinsert")
+          end
+          vim.api.nvim_win_close(win, true)
+        end
+        if vim.api.nvim_buf_is_valid(buf) then
+          pcall(vim.api.nvim_buf_delete, buf, { force = true })
+        end
+
+        local selected = nil
+        if vim.fn.filereadable(tmp) == 1 then
+          local lines = vim.fn.readfile(tmp)
+          if #lines > 0 and lines[1] ~= "" then
+            selected = lines[1]:gsub("\27%[[0-9;]*m", "")
+          end
+        end
+        pcall(vim.fn.delete, tmp)
+
+        if vim.api.nvim_win_is_valid(prev_win) then
+          vim.api.nvim_set_current_win(prev_win)
+        end
+        if selected then
+          on_select(selected)
+        end
+      end)
+    end,
+  })
+
+  vim.cmd("startinsert")
+end
+
+-- <leader><space>: Find files (fd + fzf + bat preview)
+map("n", "<leader><space>", function()
+  run_fzf_picker(function(out)
+    return string.format(
+      [[fd --type f --hidden --exclude .git | fzf %s --preview 'bat --style=numbers --color=always --line-range :120 {} 2>/dev/null || head -n 120 {}' --preview-window 'right:55%%,border-left' > %s]],
+      fzf_theme,
+      out
+    )
+  end, "Find Files", function(path)
+    vim.cmd("edit " .. vim.fn.fnameescape(path))
+  end)
+end, { desc = "Find files (fzf)" })
+
+-- <leader>/: Live grep (rg + fzf + bat preview)
+map("n", "<leader>/", function()
+  run_fzf_picker(function(out)
+    return string.format(
+      [[fzf --disabled --ansi %s --bind 'change:reload:rg --column --line-number --no-heading --color=always --smart-case -- {q} || true' --delimiter : --preview 'bat --style=numbers --color=always --highlight-line {2} {1} 2>/dev/null || head -n 120 {1}' --preview-window 'right:55%%,+{2}/2,border-left' > %s]],
+      fzf_theme,
+      out
+    )
+  end, "Live Grep", function(line)
+    local file, lnum, col = line:match("^(.-):(%d+):(%d+):")
+    if not file then
+      return
+    end
+    vim.cmd("edit " .. vim.fn.fnameescape(file))
+    local row = math.min(tonumber(lnum) or 1, vim.api.nvim_buf_line_count(0))
+    local c = math.max(0, (tonumber(col) or 1) - 1)
+    vim.api.nvim_win_set_cursor(0, { row, c })
+    vim.cmd("normal! zz")
+  end)
+end, { desc = "Live grep (rg + fzf)" })
+
+-- <C-/> and <C-_>: Persistent floating bash terminal
+local term_state = { buf = nil, win = nil, job = nil }
+
+local function toggle_terminal()
+  if term_state.win and vim.api.nvim_win_is_valid(term_state.win) then
+    vim.cmd("stopinsert")
+    vim.api.nvim_win_close(term_state.win, true)
+    term_state.win = nil
+    return
+  end
+
+  local alive = term_state.buf
+    and vim.api.nvim_buf_is_valid(term_state.buf)
+    and term_state.job
+    and vim.fn.jobwait({ term_state.job }, 0)[1] == -1
+
+  if not alive then
+    if term_state.buf and vim.api.nvim_buf_is_valid(term_state.buf) then
+      pcall(vim.api.nvim_buf_delete, term_state.buf, { force = true })
+    end
+    term_state.buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[term_state.buf].bufhidden = "hide"
+    vim.bo[term_state.buf].buflisted = false
+    term_state.win = open_float(term_state.buf, { width = 0.85, height = 0.75, title = "Terminal" })
+    term_state.job = vim.fn.jobstart({ "bash" }, {
+      term = true,
+      on_exit = function()
+        vim.schedule(function()
+          if term_state.win and vim.api.nvim_win_is_valid(term_state.win) then
+            if vim.api.nvim_get_current_win() == term_state.win then
+              vim.cmd("stopinsert")
+            end
+            vim.api.nvim_win_close(term_state.win, true)
+          end
+          if term_state.buf and vim.api.nvim_buf_is_valid(term_state.buf) then
+            pcall(vim.api.nvim_buf_delete, term_state.buf, { force = true })
+          end
+          term_state.win = nil
+          term_state.buf = nil
+          term_state.job = nil
+        end)
+      end,
+    })
+  else
+    term_state.win = open_float(term_state.buf, { width = 0.85, height = 0.75, title = "Terminal" })
+  end
+
+  vim.cmd("startinsert")
+end
+
+map({ "n", "t" }, "<C-/>", toggle_terminal, { desc = "Toggle floating terminal" })
+map({ "n", "t" }, "<C-_>", toggle_terminal, { desc = "Toggle floating terminal" })

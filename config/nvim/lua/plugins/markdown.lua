@@ -1,8 +1,0 @@
--- return {
---   {
---     "nvim-treesitter/nvim-treesitter",
---     init = function()
---       vim.treesitter.query.set("markdown", "highlights", "")
---     end,
---   },
--- }

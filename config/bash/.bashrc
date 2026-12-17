@@ -32,14 +32,33 @@ if [[ -r /usr/share/bash-completion/bash_completion ]]; then
     source /usr/share/bash-completion/bash_completion
 fi
 
-# Minimal Void PS1 (gray & white + subtle git branch + exit status)
+# Minimal Void PS1 & fzf theme (adapts live to ~/.config/theme/current)
 PROMPT_DIRTRIM=3
+
+_apply_fzf_theme() {
+    if [[ "${1:-dark}" == "light" ]]; then
+        export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=sharp --color=bg:#efefea,bg+:#d4d4cc,fg:#1a1a1a,fg+:#000000,hl:#2b6b47,hl+:#000000,info:#6e6e68,prompt:#000000,pointer:#000000,marker:#2b6b47,spinner:#2b6b47,header:#6e6e68,border:#9a9a94,gutter:#efefea'
+    else
+        export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=sharp --color=bg+:#3a3a3a,fg:#d0d0d0,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#666666,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,header:#666666,border:#4a4a4a'
+    fi
+}
 
 _set_ps1() {
     local status=$?
+    local theme="dark"
+    local theme_file="${XDG_CONFIG_HOME:-$HOME/.config}/theme/current"
+    if [[ -r "$theme_file" ]]; then
+        read -r theme < "$theme_file"
+    fi
+    _apply_fzf_theme "$theme"
+
     local reset='\[\e[0m\]'
-    local bold_white='\[\e[1;37m\]'
-    local white='\[\e[37m\]'
+    local path_color='\[\e[1;37m\]'
+    local glyph_default='\[\e[37m\]'
+    if [[ "$theme" == "light" ]]; then
+        path_color='\[\e[1;30m\]'
+        glyph_default='\[\e[30m\]'
+    fi
     local gray='\[\e[90m\]'
     local sage='\[\e[32m\]'
     local sand='\[\e[33m\]'
@@ -60,10 +79,10 @@ _set_ps1() {
         git_part=" ${sage}${branch}${dirty}${reset}"
     fi
 
-    local glyph_color="$white"
+    local glyph_color="$glyph_default"
     (( status != 0 )) && glyph_color="$red"
 
-    PS1="${host_part}${bold_white}\w${reset}${git_part} ${glyph_color}›${reset} "
+    PS1="${host_part}${path_color}\w${reset}${git_part} ${glyph_color}›${reset} "
 }
 
 PROMPT_COMMAND="_set_ps1"
@@ -73,7 +92,11 @@ if command -v fzf >/dev/null 2>&1; then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
     export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :120 {} 2>/dev/null || head -n 120 {}'"
-    export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=sharp --color=bg+:#3a3a3a,fg:#d0d0d0,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#666666,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,header:#666666,border:#4a4a4a'
+    _init_theme="dark"
+    _init_theme_file="${XDG_CONFIG_HOME:-$HOME/.config}/theme/current"
+    [[ -r "$_init_theme_file" ]] && read -r _init_theme < "$_init_theme_file"
+    _apply_fzf_theme "$_init_theme"
+    unset _init_theme _init_theme_file
     eval "$(fzf --bash)"
 fi
 

@@ -1,0 +1,47 @@
+# Minimal Void i3status config (Plan 9 / Void light theme)
+
+general {
+    colors = true
+    interval = 5
+    color_good = "#2b6b47"
+    color_degraded = "#8a6a1f"
+    color_bad = "#9c3030"
+    separator = " | "
+}
+
+order += "wireless _first_"
+order += "volume master"
+order += "battery 0"
+order += "memory"
+order += "tztime local"
+
+wireless _first_ {
+    format_up = "W %essid %quality"
+    format_down = "W off"
+}
+
+volume master {
+    format = "VOL %volume"
+    format_muted = "VOL mute"
+    device = "default"
+}
+
+battery 0 {
+    format = "BAT %status %percentage"
+    format_down = ""
+    status_chr = "+"
+    status_bat = "-"
+    status_full = "="
+    integer_battery_capacity = true
+    low_threshold = 20
+    threshold_type = percentage
+}
+
+memory {
+    format = "MEM %used"
+    threshold_degraded = "20%"
+}
+
+tztime local {
+    format = "%Y-%m-%d %H:%M"
+}

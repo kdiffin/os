@@ -3,23 +3,18 @@ set $mod Mod4
 
 font pango:monospace 10
 
-# Background (solid gray fallback + Void wallpaper)
-exec_always --no-startup-id sh -c 'xsetroot -solid "#242424"; feh --no-fehbg --bg-fill "$HOME/.config/wallpaper/void-gray.png"'
-
 # Audio (pipewire) & notifications (dunst)
 exec --no-startup-id pipewire
 exec --no-startup-id wireplumber
 exec --no-startup-id dunst
 
-# Terminal & launcher
+# Terminal & window close (dmenu launcher & lock screen are in theme.conf)
 bindsym $mod+Return exec ghostty
-bindsym $mod+d exec dmenu_run -nb "#2e2e2e" -nf "#d0d0d0" -sb "#4a4a4a" -sf "#ffffff"
 bindsym $mod+Shift+q kill
 
-# Screenshots (maim + xclip) & lock screen (i3lock)
+# Screenshots (maim + xclip)
 bindsym $mod+Shift+s exec --no-startup-id sh -c 'maim -s | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Selection copied to clipboard"'
 bindsym Print exec --no-startup-id sh -c 'maim | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Screen copied to clipboard"'
-bindsym $mod+Shift+x exec --no-startup-id i3lock -c 2e2e2e
 
 # Media & brightness keys
 bindsym XF86AudioRaiseVolume exec --no-startup-id pamixer -i 5
@@ -85,25 +80,10 @@ bindsym $mod+Shift+c reload
 bindsym $mod+Shift+r restart
 bindsym $mod+Shift+e exit
 
-# Minimal thin borders, neutral gray palette
+# Minimal thin borders
 default_border pixel 1
 default_floating_border pixel 1
 hide_edge_borders smart
 
-# class                 border  backgr. text    indicator child_border
-client.focused          #7a7a7a #3a3a3a #ffffff #7a7a7a   #7a7a7a
-client.focused_inactive #3a3a3a #2e2e2e #999999 #3a3a3a   #3a3a3a
-client.unfocused        #2e2e2e #242424 #777777 #2e2e2e   #2e2e2e
-
-# Minimal status bar
-bar {
-    status_command i3status -c ~/.config/i3status/config
-    position bottom
-    colors {
-        background #242424
-        statusline #c0c0c0
-        separator  #555555
-        focused_workspace  #555555 #3a3a3a #ffffff
-        inactive_workspace #242424 #242424 #888888
-    }
-}
+# Theme (wallpaper, dmenu, lock color, window colors, bar; switched via os-theme)
+include ~/.config/i3/theme.conf

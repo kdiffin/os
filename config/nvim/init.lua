@@ -45,8 +45,20 @@ vim.g.netrw_banner = 0
 vim.g.netrw_liststyle = 0
 vim.g.netrw_winsize = 25
 
--- Colorscheme
-vim.cmd.colorscheme("void")
+-- Colorscheme (reads ~/.config/theme/current, defaults to dark)
+local function read_theme()
+  local config_root = vim.env.XDG_CONFIG_HOME or vim.fn.expand("~/.config")
+  local path = config_root .. "/theme/current"
+  if vim.fn.filereadable(path) == 1 then
+    local lines = vim.fn.readfile(path)
+    if #lines > 0 and vim.trim(lines[1]) == "light" then
+      return "light"
+    end
+  end
+  return "dark"
+end
+
+vim.cmd.colorscheme(read_theme() == "light" and "void-light" or "void")
 
 -- Minimal native statusline (Void gray & white)
 local mode_names = {
@@ -172,11 +184,20 @@ local function open_float(buf, opts)
   return win
 end
 
-local fzf_theme = table.concat({
-  "--layout=reverse",
-  "--border=none",
-  "--color=bg:#242424,bg+:#3a3a3a,fg:#e6e6e6,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#8a8a8a,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,border:#4a4a4a,gutter:#242424",
-}, " ")
+local function get_fzf_theme()
+  if vim.o.background == "light" then
+    return table.concat({
+      "--layout=reverse",
+      "--border=none",
+      "--color=bg:#efefea,bg+:#d4d4cc,fg:#1a1a1a,fg+:#000000,hl:#2b6b47,hl+:#000000,info:#6e6e68,prompt:#000000,pointer:#000000,marker:#2b6b47,spinner:#2b6b47,border:#9a9a94,gutter:#efefea",
+    }, " ")
+  end
+  return table.concat({
+    "--layout=reverse",
+    "--border=none",
+    "--color=bg:#242424,bg+:#3a3a3a,fg:#e6e6e6,fg+:#ffffff,hl:#78a88c,hl+:#ffffff,info:#8a8a8a,prompt:#ffffff,pointer:#ffffff,marker:#78a88c,spinner:#78a88c,border:#4a4a4a,gutter:#242424",
+  }, " ")
+end
 
 local function run_fzf_picker(cmd_builder, title, on_select)
   local prev_win = vim.api.nvim_get_current_win()
@@ -229,7 +250,7 @@ map("n", "<leader><space>", function()
   run_fzf_picker(function(out)
     return string.format(
       [[fd --type f --hidden --exclude .git | fzf %s --preview 'bat --style=numbers --color=always --line-range :120 {} 2>/dev/null || head -n 120 {}' --preview-window 'right:55%%,border-left' > %s]],
-      fzf_theme,
+      get_fzf_theme(),
       out
     )
   end, "Find Files", function(path)
@@ -242,7 +263,7 @@ map("n", "<leader>/", function()
   run_fzf_picker(function(out)
     return string.format(
       [[fzf --disabled --ansi %s --bind 'change:reload:rg --column --line-number --no-heading --color=always --smart-case -- {q} || true' --delimiter : --preview 'bat --style=numbers --color=always --highlight-line {2} {1} 2>/dev/null || head -n 120 {1}' --preview-window 'right:55%%,+{2}/2,border-left' > %s]],
-      fzf_theme,
+      get_fzf_theme(),
       out
     )
   end, "Live Grep", function(line)

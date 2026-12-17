@@ -67,6 +67,7 @@ postgresql-client
 # Xorg & i3 (minimal)
 xorg-minimal
 xinit
+xset
 xsetroot
 xclip
 xrandr
@@ -99,3 +100,10 @@ jq
 eza
 bat
 tree
+
+# Power, thermal & hardware acceleration
+tlp
+thermald
+zramen
+powertop
+intel-media-driver

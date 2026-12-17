@@ -6,3 +6,6 @@ socklog-unix
 nanoklogd
 sshd
 docker
+tlp
+thermald
+zramen

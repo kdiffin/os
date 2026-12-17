@@ -42,7 +42,12 @@ PKGS=$(grep -vE '^\s*(#|$)' "$REPO_DIR/packages/xbps.txt")
 sudo xbps-install -Sy $PKGS
 
 echo "==> Disabling conflicting network services (dhcpcd/wpa_supplicant)..."
-sudo rm -f /var/service/dhcpcd /var/service/wpa_supplicant
+sudo rm -f /var/service/dhcpcd /var/service/dhcpcd-* /var/service/wpa_supplicant
+
+if [[ -f "$REPO_DIR/system/tlp/99-void-minimal.conf" ]]; then
+    echo "==> Installing TLP configuration..."
+    sudo install -Dm644 "$REPO_DIR/system/tlp/99-void-minimal.conf" /etc/tlp.d/99-void-minimal.conf
+fi
 
 echo "==> Enabling runit services..."
 while IFS= read -r svc; do

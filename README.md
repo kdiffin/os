@@ -12,8 +12,9 @@ It uses `runit`, `Xorg`, `i3`, `Ghostty`, and `bash`.
 - `packages/xbps.txt`: List of Void Linux packages to install.
 - `runit/services.txt`: List of `runit` services to enable.
 - `runit/custom/`: Custom `runit` service scripts.
+- `system/`: System-level configuration files (such as TLP drop-ins).
 - `config/`: Configuration files for `bash`, `dunst`, `ghostty`, `git`, `i3`, `i3status`, `nvim`, `tmux`, and `xinit`.
-- `bin/`: Personal shell scripts (`os-reconcile`, `os-map`), added to `PATH` by `.bashrc`.
+- `bin/`: Personal shell scripts (`os-reconcile`, `os-map`, `os-power-apply`), added to `PATH` by `.bashrc`.
 - `web/`: Go static web app that renders the system dependency map (`os-map`).
 - `private/`: Local folder for secrets, keys, and `rclone.conf`. Git ignores this folder.
 

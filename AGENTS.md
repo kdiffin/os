@@ -1,27 +1,31 @@
-# OS & Agent Context (Void Linux)
+# Agent Guide
 
-This repo is the single source of truth for this machine: a minimalistic, CLI-first, agent-first **Void Linux (glibc)** setup running **runit**, **Xorg + i3**, and **Ghostty**.
+Read this file before you change the system.
 
-## System Architecture
-- **Distro:** Void Linux (glibc)
-- **Package Manager:** `xbps-install -Su`, `xbps-install -S <pkg>`, `xbps-query -Rs <pkg>`, `xbps-remove -R <pkg>`
-- **Init / Services:** `runit`
+## System Facts
+
+- Operating system: Void Linux (glibc).
+- Shell: `bash`.
+- Window manager: `i3` on `Xorg` with a solid gray (`#2e2e2e`) background.
+- Terminal: `ghostty` with `tmux`.
+- Editor: `neovim`.
+- Package manager: `xbps`.
+  - Update system: `sudo xbps-install -Su`
+  - Install package: `sudo xbps-install -S <name>`
+  - Search package: `xbps-query -Rs <name>`
+  - Remove package: `sudo xbps-remove -R <name>`
+- Init system: `runit`.
   - Available services: `/etc/sv/<name>`
-  - Enabled services: symlinks in `/var/service/<name>`
-  - Commands: `sudo sv status /var/service/*`, `sudo sv up|down|restart <name>`
-- **Window Manager:** `i3` (Xorg, started via `startx` / `~/.xinitrc`, solid gray `#2e2e2e` background)
-- **Terminal:** `ghostty` + `tmux`
-- **Editor:** `neovim`
+  - Enabled services: `/var/service/<name>`
+  - Enable service: `sudo ln -s /etc/sv/<name> /var/service/`
+  - Check status: `sudo sv status /var/service/*`
+  - Restart service: `sudo sv restart <name>`
 
-## Repo Layout
-- `packages/xbps.txt` — declarative Void packages installed by `bootstrap.sh`
-- `runit/services.txt` — system services symlinked into `/var/service/`
-- `runit/custom/` — custom runit service scripts
-- `config/` — dotfiles symlinked into `~/.config/` (via `bootstrap.sh`)
-- `bin/` — personal CLI scripts (on `$PATH`)
-- `private/` — **gitignored** local-only directory containing keys, tokens, `rclone.conf`, and private notes. Backed up separately via `rclone sync ~/os/private gdrive:os-private`.
+## Rules
 
-## Rules for Agents
-1. **Never** commit anything inside `private/` or hardcode secrets in tracked files.
-2. Keep the system minimal: prefer CLI tools, avoid heavy daemons or unnecessary GUI apps.
-3. Whenever you install a persistent package or enable a `runit` service, record it in `packages/xbps.txt` or `runit/services.txt`.
+1. Do not commit any file from `private/`.
+2. Do not put keys, tokens, or passwords in tracked files.
+3. Keep the system minimal. Use CLI tools first.
+4. Add every permanent package to `packages/xbps.txt`.
+5. Add every permanent `runit` service to `runit/services.txt`.
+6. Write all documentation in simple, direct English (ASD-STE100 style).

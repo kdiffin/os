@@ -84,10 +84,11 @@ noto-fonts-ttf
 ghostty
 tmux
 neovim
-zsh
+bash-completion
 ripgrep
 fd
 fzf
+zoxide
 jq
 eza
 bat

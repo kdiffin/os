@@ -2,6 +2,40 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LINKS_ONLY=false
+[[ "${1:-}" == "--links" ]] && LINKS_ONLY=true
+
+link_dotfiles() {
+    echo "==> Linking configs into ~/.config..."
+    mkdir -p "$HOME/.config"
+    for dir in "$REPO_DIR/config"/*; do
+        name="$(basename "$dir")"
+        [[ "$name" == "xinit" || "$name" == "bash" ]] && continue
+        ln -sfn "$dir" "$HOME/.config/$name"
+        echo "  linked ~/.config/$name"
+    done
+
+    ln -sfn "$REPO_DIR/config/xinit/.xinitrc" "$HOME/.xinitrc"
+    echo "  linked ~/.xinitrc"
+
+    ln -sfn "$REPO_DIR/config/bash/.bashrc" "$HOME/.bashrc"
+    echo "  linked ~/.bashrc"
+
+    ln -sfn "$REPO_DIR/config/bash/.bash_profile" "$HOME/.bash_profile"
+    echo "  linked ~/.bash_profile"
+
+    if [[ -f "$REPO_DIR/private/rclone.conf" ]]; then
+        mkdir -p "$HOME/.config/rclone"
+        ln -sfn "$REPO_DIR/private/rclone.conf" "$HOME/.config/rclone/rclone.conf"
+        echo "  linked ~/.config/rclone/rclone.conf"
+    fi
+}
+
+if [[ "$LINKS_ONLY" == true ]]; then
+    link_dotfiles
+    echo "==> Dotfiles linked."
+    exit 0
+fi
 
 echo "==> Installing Void packages..."
 PKGS=$(grep -vE '^\s*(#|$)' "$REPO_DIR/packages/xbps.txt")
@@ -23,24 +57,7 @@ echo "==> Installing Obsidian via Flatpak..."
 flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak --user install -y flathub md.obsidian.Obsidian
 
-echo "==> Linking configs into ~/.config..."
-mkdir -p "$HOME/.config"
-for dir in "$REPO_DIR/config"/*; do
-    name="$(basename "$dir")"
-    [[ "$name" == "xinit" ]] && continue
-    ln -sfn "$dir" "$HOME/.config/$name"
-    echo "  linked ~/.config/$name"
-done
-
-ln -sfn "$REPO_DIR/config/xinit/.xinitrc" "$HOME/.xinitrc"
-echo "  linked ~/.xinitrc"
-
-echo "==> Restoring rclone.conf if present in private/..."
-if [[ -f "$REPO_DIR/private/rclone.conf" ]]; then
-    mkdir -p "$HOME/.config/rclone"
-    ln -sfn "$REPO_DIR/private/rclone.conf" "$HOME/.config/rclone/rclone.conf"
-    echo "  linked ~/.config/rclone/rclone.conf"
-fi
+link_dotfiles
 
 echo "==> Adding $USER to docker/video/audio/input groups..."
 sudo usermod -aG docker,video,audio,input "$USER"

@@ -75,6 +75,18 @@ Log in as `kdiffin`.
 - `Super + d`: Open `dmenu` launcher
 - `Super + Shift + q`: Close window
 - `Super + h/j/k/l`: Move focus
+- `Super + Shift + h/j/k/l`: Move window
+- `Super + b` / `Super + v`: Split next window side by side / stacked
+- `Super + e`: Toggle split direction
 - `Super + 1..9`: Switch workspace
 - `Super + Shift + e`: Exit `i3`
 - Run Obsidian: `flatpak run md.obsidian.Obsidian`
+
+## 6. Shell Shortcuts (`bash`)
+
+- `Ctrl + r`: Fuzzy history search (`fzf`)
+- `Ctrl + t`: Fuzzy file search (`fzf` + `fd`)
+- `Alt + c`: Fuzzy directory jump (`fzf`)
+- `z <name>` / `zi`: Smart directory jump (`zoxide`)
+- `rg <text>`: Fast code search (`ripgrep`)
+- Relink dotfiles: `cd ~/os && ./bootstrap.sh --links`

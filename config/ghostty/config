@@ -1,38 +1,52 @@
-# Dynamic theme colors
-config-file = ?"~/.config/omarchy/current/theme/ghostty.conf"
+# Minimal Void-themed Ghostty config (gray & white, no tabs or titlebar)
 
-# Font
-font-family = "JetBrainsMono Nerd Font"
-font-style = Regular
-font-size = 9
+# Font (uses Ghostty's embedded JetBrains Mono + Nerd Font glyphs)
+font-size = 10
 
-# Window
+# Window: no titlebar, no tabs, minimal frame for i3
+window-decoration = none
+gtk-titlebar = false
+gtk-tabs-location = hidden
 window-theme = ghostty
-window-padding-x = 14
-window-padding-y = 14
-confirm-close-surface=false
+window-padding-x = 10
+window-padding-y = 10
+window-padding-balance = true
+window-padding-color = background
+confirm-close-surface = false
 resize-overlay = never
-gtk-toolbar-style = flat
+mouse-hide-while-typing = true
 
-# Cursor styling
-cursor-style = "block"
+# Colors: neutral Void dark gray with crisp white text
+background = #242424
+foreground = #e6e6e6
+cursor-color = #ffffff
+cursor-text = #242424
+selection-background = #4a4a4a
+selection-foreground = #ffffff
+
+# Muted gray/white ANSI palette with subtle Void sage accents
+palette = 0=#2e2e2e
+palette = 1=#a87676
+palette = 2=#5f8c72
+palette = 3=#b8a882
+palette = 4=#7f91a3
+palette = 5=#96879c
+palette = 6=#789491
+palette = 7=#d0d0d0
+palette = 8=#666666
+palette = 9=#c28e8e
+palette = 10=#78a88c
+palette = 11=#cfc09b
+palette = 12=#99abc0
+palette = 13=#b0a0b8
+palette = 14=#92b0ad
+palette = 15=#ffffff
+
+# Cursor & shell integration
+cursor-style = block
 cursor-style-blink = false
+shell-integration-features = no-cursor
 
-# Cursor styling + SSH session terminfo
-# (all shell integration options must be passed together)
-shell-integration-features = no-cursor,ssh-env
-
-# Keyboard bindings
+# Clipboard keybinds
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
-keybind = super+control+shift+alt+arrow_down=resize_split:down,100
-keybind = super+control+shift+alt+arrow_up=resize_split:up,100
-keybind = super+control+shift+alt+arrow_left=resize_split:left,100
-keybind = super+control+shift+alt+arrow_right=resize_split:right,100
-
-# Slowdown mouse scrolling
-mouse-scroll-multiplier = 0.95
-
-# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
-async-backend = epoll
-

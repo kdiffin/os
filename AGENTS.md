@@ -21,11 +21,20 @@ Read this file before you change the system.
   - Check status: `sudo sv status /var/service/*`
   - Restart service: `sudo sv restart <name>`
 
+## Dotfiles Layout
+
+- Store XDG configs in `config/<app>/`. `bootstrap.sh` links each folder to `~/.config/<app>`.
+- Store home dotfiles in `config/bash/` and `config/xinit/`. `bootstrap.sh` links them to `~`.
+- Store personal scripts in `bin/`. `config/bash/.bashrc` adds `~/os/bin` to `PATH`.
+- Run `./bootstrap.sh --links` to refresh symlinks without reinstalling packages.
+
 ## Rules
 
 1. Do not commit any file from `private/`.
 2. Do not put keys, tokens, or passwords in tracked files.
 3. Keep the system minimal. Use CLI tools first.
-4. Add every permanent package to `packages/xbps.txt`.
-5. Add every permanent `runit` service to `runit/services.txt`.
-6. Write all documentation in simple, direct English (ASD-STE100 style).
+4. Always store permanent dotfiles in `config/` and link them via `bootstrap.sh`. Do not leave untracked edits only in `~` or `~/.config/`.
+5. Add every permanent package to `packages/xbps.txt`.
+6. Add every permanent `runit` service to `runit/services.txt`.
+7. Commit dotfile, package, and service changes to this repository.
+8. Write all documentation in simple, direct English (ASD-STE100 style).

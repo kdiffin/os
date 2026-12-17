@@ -9,3 +9,4 @@ docker
 tlp
 thermald
 zramen
+greetd

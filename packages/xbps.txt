@@ -64,6 +64,10 @@ gdb
 sqlite
 postgresql-client
 
+# Login manager (greetd)
+greetd
+tuigreet
+
 # Xorg & i3 (minimal)
 xorg-minimal
 xinit

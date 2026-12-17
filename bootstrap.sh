@@ -54,6 +54,11 @@ if [[ -f "$REPO_DIR/system/xorg/30-touchpad.conf" ]]; then
     sudo install -Dm644 "$REPO_DIR/system/xorg/30-touchpad.conf" /etc/X11/xorg.conf.d/30-touchpad.conf
 fi
 
+if [[ -f "$REPO_DIR/system/greetd/config.toml" ]]; then
+    echo "==> Installing greetd configuration..."
+    sudo install -Dm644 "$REPO_DIR/system/greetd/config.toml" /etc/greetd/config.toml
+fi
+
 echo "==> Enabling runit services..."
 while IFS= read -r svc; do
     [[ -z "$svc" || "$svc" =~ ^# ]] && continue
@@ -72,4 +77,4 @@ link_dotfiles
 echo "==> Adding $USER to docker/video/audio/input groups..."
 sudo usermod -aG docker,video,audio,input "$USER"
 
-echo "==> Done! Log out/in (for groups) and run 'startx' to launch i3."
+echo "==> Done! Reboot (or switch to VT7) to log in via greetd."

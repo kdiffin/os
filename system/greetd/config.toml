@@ -1,0 +1,7 @@
+[terminal]
+# Void Linux default VT (leaves TTY1-TTY6 as agetty rescue consoles)
+vt = 7
+
+[default_session]
+command = "tuigreet --time --remember --asterisks --greeting 'Void Linux' --theme 'border=white;text=white;prompt=white;time=darkgray;action=white;button=white;container=black;input=white' --cmd startx"
+user = "_greeter"

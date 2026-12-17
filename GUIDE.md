@@ -75,7 +75,7 @@ Log in as `kdiffin`.
 - `Super + d`: Open `dmenu` launcher
 - `Super + Shift + q`: Close window
 - `Super + Shift + s` / `Print`: Screenshot selection / full screen to clipboard
-- `Super + Shift + x`: Lock screen (`i3lock`)
+- `Super + Shift + x`: Lock screen (`os-lock` / `i3lock`)
 - `Super + h/j/k/l`: Move focus
 - `Super + Shift + h/j/k/l`: Move window
 - `Super + b` / `Super + v`: Split next window side by side / stacked
@@ -95,4 +95,21 @@ Log in as `kdiffin`.
 - `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
 - `os-reconcile --status` / `--sync` / `--watch`: Verify and sync dotfiles
+- `os-theme toggle` / `dark` / `light` / `status`: Switch Void dark and Plan 9 light themes live
+- `os-lock`: Lock screen with theme-aware Void lockscreen image
+- `os-power-apply`: Apply `tlp`, `thermald`, and `zramen` power config (`system/tlp/99-void-minimal.conf`)
+- `os-login-apply`: Enable `greetd` + `tuigreet` boot login on VT7 (`system/greetd/config.toml`)
 - `os-map`: Start the Go system dependency map on `http://127.0.0.1:8080`
+
+## 7. Stock Neovim 0.13 & Native LSP
+
+Zero-plugin config (`config/nvim/init.lua` and `config/nvim/lua/lsp.lua`) using `xbps` LSP servers (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`):
+
+- `Space Space`: Fuzzy find files (`fd` + `fzf` + `bat`)
+- `Space /`: Live grep (`rg` + `fzf` + `bat`)
+- `Ctrl + /`: Toggle persistent floating terminal
+- `Ctrl + s`: Save buffer
+- `gd` / `gr` / `K`: Go to definition, references, hover docs
+- `Space ca` / `Space cr` / `Space cf`: Code action, rename, format (`gopls` formats Go on save)
+
+See `MORNING_REVIEW.md` for the full config map and verification checklist.

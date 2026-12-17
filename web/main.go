@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"embed"
 	"encoding/json"
 	"flag"
@@ -37,12 +38,21 @@ type LinkInfo struct {
 	Linked bool   `json:"linked"`
 }
 
+type SystemConfigInfo struct {
+	Name      string `json:"name"`
+	Source    string `json:"source"`
+	Target    string `json:"target"`
+	Installed bool   `json:"installed"`
+	Synced    bool   `json:"synced"`
+}
+
 type SystemState struct {
-	RepoDir  string        `json:"repoDir"`
-	Packages []PackageInfo `json:"packages"`
-	Services []ServiceInfo `json:"services"`
-	Links    []LinkInfo    `json:"links"`
-	Scripts  []string      `json:"scripts"`
+	RepoDir       string             `json:"repoDir"`
+	Packages      []PackageInfo      `json:"packages"`
+	Services      []ServiceInfo      `json:"services"`
+	Links         []LinkInfo         `json:"links"`
+	SystemConfigs []SystemConfigInfo `json:"systemConfigs"`
+	Scripts       []string           `json:"scripts"`
 }
 
 func main() {
@@ -88,11 +98,12 @@ func main() {
 func collectState(repoDir, home string) SystemState {
 	installed := getInstalledPackages()
 	return SystemState{
-		RepoDir:  repoDir,
-		Packages: parsePackages(filepath.Join(repoDir, "packages", "xbps.txt"), installed),
-		Services: parseServices(filepath.Join(repoDir, "runit", "services.txt")),
-		Links:    inspectLinks(repoDir, home),
-		Scripts:  listScripts(filepath.Join(repoDir, "bin")),
+		RepoDir:       repoDir,
+		Packages:      parsePackages(filepath.Join(repoDir, "packages", "xbps.txt"), installed),
+		Services:      parseServices(filepath.Join(repoDir, "runit", "services.txt")),
+		Links:         inspectLinks(repoDir, home),
+		SystemConfigs: inspectSystemConfigs(repoDir),
+		Scripts:       listScripts(filepath.Join(repoDir, "bin")),
 	}
 }
 
@@ -229,6 +240,33 @@ func pointsTo(linkPath, expectedTarget string) bool {
 		return false
 	}
 	return resolved == expected
+}
+
+func inspectSystemConfigs(repoDir string) []SystemConfigInfo {
+	pairs := []struct {
+		name, relSrc, dst string
+	}{
+		{"tlp", "system/tlp/99-void-minimal.conf", "/etc/tlp.d/99-void-minimal.conf"},
+		{"greetd", "system/greetd/config.toml", "/etc/greetd/config.toml"},
+		{"touchpad", "system/xorg/30-touchpad.conf", "/etc/X11/xorg.conf.d/30-touchpad.conf"},
+	}
+
+	var out []SystemConfigInfo
+	for _, p := range pairs {
+		srcPath := filepath.Join(repoDir, p.relSrc)
+		srcData, srcErr := os.ReadFile(srcPath)
+		dstData, dstErr := os.ReadFile(p.dst)
+		installed := dstErr == nil
+		synced := srcErr == nil && dstErr == nil && bytes.Equal(srcData, dstData)
+		out = append(out, SystemConfigInfo{
+			Name:      p.name,
+			Source:    "~/os/" + p.relSrc,
+			Target:    p.dst,
+			Installed: installed,
+			Synced:    synced,
+		})
+	}
+	return out
 }
 
 func listScripts(binDir string) []string {

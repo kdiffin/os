@@ -40,6 +40,14 @@ const NODES = [
     deps: ["dbus"]
   },
   {
+    id: "power", layer: "init", name: "tlp + thermald + zramen", role: "power, thermal & zram",
+    desc: "Laptop power and thermal stack: TLP AC/BAT profile, Intel thermald daemon, and zramen compressed swap.",
+    config: "~/os/system/tlp/99-void-minimal.conf -> /etc/tlp.d/99-void-minimal.conf",
+    keys: ["os-power-apply", "sudo tlp-stat -b", "swapon --show"],
+    deps: ["runit"],
+    pkg: "tlp"
+  },
+  {
     id: "docker", layer: "init", name: "docker", role: "containers",
     desc: "Container engine managed by runit; user kdiffin is in the docker group.",
     config: "~/os/runit/services.txt",
@@ -49,56 +57,78 @@ const NODES = [
 
   // Layer 1: xorg & i3
   {
+    id: "greetd", layer: "display", name: "greetd + tuigreet", role: "boot login (VT7)",
+    desc: "Minimal TUI boot login on VT7 (keeps TTY1-TTY6 as rescue consoles); launches startx on login.",
+    config: "~/os/system/greetd/config.toml -> /etc/greetd/config.toml",
+    keys: ["os-login-apply", "Ctrl+Alt+F7 (greeter)", "Ctrl+Alt+F1..F6 (TTY)"],
+    deps: ["runit", "dbus"],
+    pkg: "greetd"
+  },
+  {
     id: "xinit", layer: "display", name: "xinit / .xinitrc", role: "x11 session entry",
-    desc: "Launched by startx; sets solid #2e2e2e background via xsetroot and execs i3.",
+    desc: "Launched by greetd/startx; sets DPMS timers (xset), #242424 solid bg, Void wallpaper via feh, and execs i3.",
     config: "~/os/config/xinit/.xinitrc -> ~/.xinitrc",
-    keys: ["startx"],
-    deps: ["dbus"]
+    keys: ["startx", "xset q (DPMS status)"],
+    deps: ["greetd", "dbus"]
   },
   {
     id: "xorg", layer: "display", name: "xorg-minimal", role: "x11 display server",
-    desc: "Minimal X11 graphics server with xrandr and xsetroot.",
+    desc: "Minimal X11 display server with xrandr, xset/DPMS, feh wallpaper, and libinput input config.",
     config: "~/os/config/xinit/.xinitrc",
-    keys: ["xrandr", "xsetroot -solid #2e2e2e"],
+    keys: ["xrandr", "xset dpms 300 600 900"],
     deps: ["xinit"]
   },
   {
+    id: "touchpad", layer: "display", name: "30-touchpad.conf", role: "libinput tap-to-click",
+    desc: "Xorg libinput InputClass drop-in enabling touchpad tap-to-click and lrm button mapping.",
+    config: "~/os/system/xorg/30-touchpad.conf -> /etc/X11/xorg.conf.d/30-touchpad.conf",
+    keys: ["./bootstrap.sh", "grep -i touchpad /var/log/Xorg.0.log"],
+    deps: ["xorg"]
+  },
+  {
     id: "i3", layer: "display", name: "i3", role: "tiling window mgr",
-    desc: "Keyboard-driven tiling WM with 1px gray borders and Super (Mod4) bindings.",
+    desc: "Keyboard-driven tiling WM with 1px borders, Super (Mod4) bindings, and theme.conf switched by os-theme.",
     config: "~/os/config/i3/config -> ~/.config/i3/config",
-    keys: ["Super+Return terminal", "Super+d dmenu", "Super+b/v split", "Super+Shift+q kill", "Super+Shift+r restart"],
+    keys: ["Super+Return terminal", "Super+d dmenu", "Super+Shift+x os-lock", "Super+Shift+r restart"],
     deps: ["xorg", "pipewire"]
   },
 
   // Layer 2: desktop utilities attached to i3
   {
-    id: "dmenu", layer: "desktop", name: "dmenu", role: "app launcher",
-    desc: "Minimal gray/white command launcher spawned from i3.",
-    config: "~/os/config/i3/config",
-    keys: ["Super+d"],
+    id: "ostheme", layer: "desktop", name: "os-theme", role: "Void dark / Plan 9 light",
+    desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Ghostty, i3, i3status, dunst, tmux, Neovim, and bash.",
+    config: "~/os/bin/os-theme & ~/os/config/theme/current",
+    keys: ["os-theme toggle", "os-theme dark", "os-theme light", "os-theme status"],
     deps: ["i3"]
   },
   {
+    id: "dmenu", layer: "desktop", name: "dmenu", role: "app launcher",
+    desc: "Minimal command launcher configured in i3/theme.conf (Void dark or Plan 9 light).",
+    config: "~/os/config/i3/theme.conf",
+    keys: ["Super+d"],
+    deps: ["i3", "ostheme"]
+  },
+  {
     id: "i3status", layer: "desktop", name: "i3status", role: "bottom status bar",
-    desc: "Minimal bottom bar showing Wi-Fi, volume, battery, memory, and clock.",
+    desc: "Minimal bottom bar showing Wi-Fi, volume, battery, memory, and clock (dark/light via os-theme).",
     config: "~/os/config/i3status/config -> ~/.config/i3status/config",
     keys: ["Super+Shift+r (reload bar)"],
-    deps: ["i3", "networkmanager", "pipewire"]
+    deps: ["i3", "networkmanager", "pipewire", "ostheme"]
   },
   {
     id: "dunst", layer: "desktop", name: "dunst", role: "notifications",
-    desc: "Sharp-cornered gray/white notification daemon for notify-send alerts.",
+    desc: "Sharp-cornered notification daemon for notify-send alerts (reloaded live by os-theme).",
     config: "~/os/config/dunst/dunstrc -> ~/.config/dunst/dunstrc",
     keys: ["notify-send 'Title' 'Body'"],
-    deps: ["i3", "dbus"],
+    deps: ["i3", "dbus", "ostheme"],
     pkg: "dunst"
   },
   {
-    id: "i3lock", layer: "desktop", name: "i3lock", role: "screen locker",
-    desc: "Minimal solid #2e2e2e screen lock.",
-    config: "~/os/config/i3/config",
-    keys: ["Super+Shift+x"],
-    deps: ["i3"],
+    id: "oslock", layer: "desktop", name: "os-lock (i3lock)", role: "Void lockscreen",
+    desc: "Theme-aware i3lock wrapper using dedicated Void dark (#1c1c1c) or Plan 9 light (#e6e6e0) lock images.",
+    config: "~/os/bin/os-lock & ~/os/config/wallpaper/lock-*.png",
+    keys: ["Super+Shift+x", "os-lock"],
+    deps: ["i3", "ostheme"],
     pkg: "i3lock"
   },
   {
@@ -121,26 +151,26 @@ const NODES = [
   // Layer 3: terminal & shell
   {
     id: "ghostty", layer: "terminal", name: "ghostty", role: "gpu terminal",
-    desc: "Minimal Void gray/white terminal (#242424/#e6e6e6) with no titlebar and hidden tabs.",
+    desc: "Minimal GPU terminal with Void dark / Plan 9 light theme.conf, no titlebar, and live reload via os-theme.",
     config: "~/os/config/ghostty/config -> ~/.config/ghostty/config",
     keys: ["Super+Return", "Ctrl+Shift+, (reload)"],
-    deps: ["i3"],
+    deps: ["i3", "ostheme"],
     pkg: "ghostty"
   },
   {
     id: "tmux", layer: "terminal", name: "tmux", role: "multiplexer",
-    desc: "Persistent terminal sessions with Void gray/white bar, vim pane nav, and fzf session switcher.",
+    desc: "Persistent sessions (screen-256color, transparent top bar, vim pane nav, fzf switcher, live theme.conf).",
     config: "~/os/config/tmux/tmux.conf -> ~/.config/tmux/tmux.conf",
     keys: ["prefix+|", "prefix+-", "prefix+h/j/k/l", "prefix+f (sessions)"],
-    deps: ["ghostty"],
+    deps: ["ghostty", "ostheme"],
     pkg: "tmux"
   },
   {
     id: "bash", layer: "terminal", name: "bash", role: "interactive shell",
-    desc: "Minimal Void PS1 (trimmed path, git branch, dirty *, exit color), aliases, and tool hooks.",
+    desc: "Minimal Void PS1 (trimmed path, git branch, dirty *, exit color), stty -ixon for Ctrl+S, aliases, and live theme-aware fzf/bat.",
     config: "~/os/config/bash/.bashrc -> ~/.bashrc",
     keys: ["source ~/.bashrc", "ll / lt / catp / lg", "ff / frg"],
-    deps: ["ghostty", "tmux"],
+    deps: ["ghostty", "tmux", "ostheme"],
     pkg: "bash-completion"
   },
 
@@ -163,18 +193,26 @@ const NODES = [
   },
   {
     id: "rg", layer: "cli", name: "ripgrep (rg)", role: "fast text search",
-    desc: "Fast recursive code search wired into frg for live grep -> nvim jump.",
+    desc: "Fast recursive code search wired into frg and Neovim live grep.",
     config: "~/os/config/bash/.bashrc",
     keys: ["rg <pattern>", "frg <pattern>"],
     deps: ["bash", "fzf"],
     pkg: "ripgrep"
   },
   {
-    id: "nvim", layer: "cli", name: "neovim", role: "code editor",
-    desc: "LazyVim-based editor set as default EDITOR and VISUAL.",
-    config: "~/os/config/nvim/ -> ~/.config/nvim/",
-    keys: ["nvim", "ff", "frg"],
-    deps: ["bash", "rg", "fzf"],
+    id: "lsp", layer: "cli", name: "native LSP servers", role: "xbps language servers",
+    desc: "Void xbps LSP binaries auto-enabled in Neovim 0.13: gopls, clangd (clang-tools-extra), pyright, yaml-language-server, markdown-oxide, bash-language-server, lua-language-server.",
+    config: "~/os/config/nvim/lua/lsp.lua & ~/os/packages/xbps.txt",
+    keys: ["gopls (Go + fmt on save)", "clangd (C/C++)", "pyright (Python)", "yamlls / markdown-oxide / bashls / lua_ls"],
+    deps: ["bash"],
+    pkg: "gopls"
+  },
+  {
+    id: "nvim", layer: "cli", name: "neovim 0.13", role: "stock zero-plugin editor",
+    desc: "Stock zero-plugin Neovim 0.13 with native LSP, floating fzf/rg pickers, toggle terminal, Ctrl+S save, and Void dark/light themes.",
+    config: "~/os/config/nvim/init.lua & lua/lsp.lua -> ~/.config/nvim/",
+    keys: ["Space Space (files)", "Space / (grep)", "Ctrl+/ (term)", "Ctrl+s (save)", "gd / K / Space ca / Space cr"],
+    deps: ["bash", "rg", "fzf", "lsp", "ostheme"],
     pkg: "neovim"
   },
   {
@@ -197,7 +235,7 @@ const NODES = [
   // Layer 5: dotfiles & reconciliation
   {
     id: "bootstrap", layer: "dotfiles", name: "bootstrap.sh", role: "installer & linker",
-    desc: "Installs xbps packages, enables runit services, installs Flatpak Obsidian, and symlinks ~/os/config/*.",
+    desc: "Installs xbps packages, copies system/ configs to /etc/, enables runit services, installs Flatpak Obsidian, and symlinks ~/os/config/*.",
     config: "~/os/bootstrap.sh",
     keys: ["./bootstrap.sh", "./bootstrap.sh --links"],
     deps: ["git", "runit"]
@@ -208,6 +246,14 @@ const NODES = [
     config: "~/os/bin/os-reconcile",
     keys: ["os-reconcile --status", "os-reconcile --sync", "os-reconcile --watch"],
     deps: ["bootstrap", "git", "bash"]
+  },
+  {
+    id: "osmap", layer: "dotfiles", name: "os-map", role: "Go system-map app",
+    desc: "Zero-dependency Go stdlib web app showing live xbps, runit, symlink, and /etc config state.",
+    config: "~/os/bin/os-map & ~/os/web/",
+    keys: ["os-map", "http://127.0.0.1:8080"],
+    deps: ["bash"],
+    pkg: "go"
   },
   {
     id: "rclone", layer: "dotfiles", name: "rclone + private/", role: "encrypted/private sync",
@@ -227,12 +273,20 @@ const SERVICE_ROLES = {
   "socklog-unix": "local system log daemon",
   nanoklogd: "kernel log reader",
   sshd: "OpenSSH server",
-  docker: "container runtime daemon"
+  docker: "container runtime daemon",
+  tlp: "laptop AC/battery power profile daemon",
+  thermald: "Intel CPU thermal management daemon",
+  zramen: "compressed RAM swap initialization",
+  greetd: "minimal VT7 boot login manager (tuigreet -> startx)"
 };
 
 const SCRIPT_ROLES = {
+  "os-lock": "theme-aware i3lock wrapper with Void dark/light lockscreen images",
+  "os-login-apply": "install and enable greetd + tuigreet boot login on VT7",
+  "os-map": "launch this Go system-map web app on 127.0.0.1:8080",
+  "os-power-apply": "install and activate TLP, thermald, and zramen power stack",
   "os-reconcile": "verify symlinks, detect drift, and sync dotfiles to git",
-  "os-map": "launch this Go system-map web app on 127.0.0.1:8080"
+  "os-theme": "switch Void dark / Plan 9 light theme live across desktop and shell"
 };
 
 const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
@@ -481,7 +535,9 @@ function renderSummary() {
   const okSvcs = svcs.filter(s => s.enabled).length;
   const links = liveState.links || [];
   const okLinks = links.filter(l => l.linked).length;
-  el.textContent = `[pkgs ${okPkgs}/${pkgs.length}] [svcs ${okSvcs}/${svcs.length}] [links ${okLinks}/${links.length}]`;
+  const sysCfgs = liveState.systemConfigs || [];
+  const okSys = sysCfgs.filter(c => c.synced).length;
+  el.textContent = `[pkgs ${okPkgs}/${pkgs.length}] [svcs ${okSvcs}/${svcs.length}] [links ${okLinks}/${links.length}] [etc ${okSys}/${sysCfgs.length}]`;
 }
 
 function renderLinks() {
@@ -495,6 +551,22 @@ function renderLinks() {
       <td class="${l.linked ? "st-ok" : "st-miss"}">${l.linked ? "[linked]" : "[drift]"}</td>
     </tr>
   `).join("");
+
+  const sysBody = document.querySelector("#sysconfigs-table tbody");
+  const sysCfgs = (liveState && liveState.systemConfigs) || [];
+  if (sysBody) {
+    sysBody.innerHTML = sysCfgs.map(c => {
+      const label = c.synced ? "[synced]" : (c.installed ? "[drift]" : "[missing]");
+      return `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td><code>${c.source}</code></td>
+          <td><code>${c.target}</code></td>
+          <td class="${c.synced ? "st-ok" : "st-miss"}">${label}</td>
+        </tr>
+      `;
+    }).join("");
+  }
 }
 
 function renderServicesAndScripts() {

@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="title-block">
       <h1>void-os // architecture &amp; dependency map</h1>
-      <p class="subtitle">minimal void linux (glibc) + runit + xorg + i3 + ghostty + bash — live from <code>~/os</code></p>
+      <p class="subtitle">minimal void linux (glibc) + runit + greetd + xorg + i3 + ghostty + neovim 0.13 — live from <code>~/os</code></p>
     </div>
     <div class="topbar-actions">
       <span id="summary-stats" class="stats">[loading...]</span>
@@ -60,6 +60,20 @@
           </thead>
           <tbody></tbody>
         </table>
+        <div class="sub-block">
+          <h3>system configs (<code>/etc</code>)</h3>
+          <table class="tbl" id="sysconfigs-table">
+            <thead>
+              <tr>
+                <th>name</th>
+                <th>repo source</th>
+                <th>live path</th>
+                <th>status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="panel">

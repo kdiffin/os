@@ -3,8 +3,8 @@ set $mod Mod4
 
 font pango:monospace 10
 
-# Solid gray background
-exec_always --no-startup-id xsetroot -solid "#2e2e2e"
+# Background (solid gray fallback + Void wallpaper)
+exec_always --no-startup-id sh -c 'xsetroot -solid "#2e2e2e"; feh --no-fehbg --bg-fill "$HOME/.config/wallpaper/void-gray.png"'
 
 # Audio (pipewire) & notifications (dunst)
 exec --no-startup-id pipewire

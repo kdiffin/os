@@ -120,3 +120,25 @@ thermald
 zramen
 powertop
 intel-media-driver
+
+# Systems & distributed testing
+kubectl
+k3d
+kubernetes-helm
+k9s
+stern
+kustomize
+vegeta
+hey
+hyperfine
+iperf3
+fio
+grpcurl
+protobuf
+buf
+websocat
+bpftrace
+bpftool
+perf
+valgrind
+wireshark

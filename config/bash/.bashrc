@@ -26,6 +26,10 @@ command -v eza >/dev/null 2>&1 && alias ll='eza -la --group-directories-first'
 command -v eza >/dev/null 2>&1 && alias lt='eza --tree --level=2 --group-directories-first'
 command -v bat >/dev/null 2>&1 && alias catp='bat --paging=never'
 command -v lazygit >/dev/null 2>&1 && alias lg='lazygit'
+alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kgs='kubectl get svc'
+alias kga='kubectl get all'
 
 # Bash completion
 if [[ -r /usr/share/bash-completion/bash_completion ]]; then

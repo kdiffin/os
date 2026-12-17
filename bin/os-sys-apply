@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# os-sys-apply: Install the minimal systems and distributed testing stack.
+set -euo pipefail
+
+SYS_PKGS=(
+    kubectl
+    k3d
+    kubernetes-helm
+    k9s
+    stern
+    kustomize
+    vegeta
+    hey
+    hyperfine
+    iperf3
+    fio
+    grpcurl
+    protobuf
+    buf
+    websocat
+    bpftrace
+    bpftool
+    perf
+    valgrind
+    wireshark
+)
+
+if [[ "${EUID}" -eq 0 ]]; then
+    SUDO=()
+else
+    SUDO=(sudo)
+fi
+
+echo "==> Installing systems & distributed testing packages..."
+"${SUDO[@]}" xbps-install -Sy "${SYS_PKGS[@]}"
+
+echo ""
+echo "==> Verifying docker runit service..."
+if [[ -d /etc/sv/docker && ! -e /var/service/docker ]]; then
+    "${SUDO[@]}" ln -s /etc/sv/docker /var/service/docker
+    echo "  enabled /var/service/docker"
+    for _ in 1 2 3 4 5 6; do
+        [[ -e /var/service/docker/supervise/ok ]] && break
+        sleep 1
+    done
+elif [[ ! -e /var/service/docker ]]; then
+    echo "  warning: /var/service/docker is not enabled and /etc/sv/docker was not found" >&2
+fi
+
+if [[ -e /var/service/docker ]]; then
+    docker_status="$("${SUDO[@]}" sv status docker 2>&1 || true)"
+    echo "  ${docker_status}"
+    if [[ "$docker_status" != run:* ]]; then
+        echo "  warning: docker service is not running (run: sudo sv up docker)" >&2
+    fi
+fi
+
+print_version() {
+    local name="$1"
+    shift
+    local out line
+    if command -v "$name" >/dev/null 2>&1 && out="$("$@" 2>&1)"; then
+        while IFS= read -r line; do
+            if [[ -n "$line" ]]; then
+                printf '  %-9s %s\n' "${name}:" "$line"
+                return 0
+            fi
+        done <<< "$out"
+    fi
+    printf '  %-9s %s\n' "${name}:" "not installed"
+}
+
+echo ""
+echo "==> Installed tool versions:"
+print_version docker docker --version
+print_version kubectl kubectl version --client
+print_version k3d k3d version
+print_version k9s k9s version --short
+print_version bpftrace bpftrace --version

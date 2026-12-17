@@ -126,6 +126,7 @@ end, { desc = "Toggle file explorer" })
 
 -- Save, quit, clear search highlight
 map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save buffer" })
+map({ "n", "i", "v" }, "<C-s>", "<cmd>write<CR>", { desc = "Save buffer" })
 map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Quit window" })
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 

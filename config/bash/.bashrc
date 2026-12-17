@@ -3,6 +3,9 @@
 # Exit if not interactive
 [[ $- != *i* ]] && return
 
+# Disable XON/XOFF flow control so Ctrl+S reaches Neovim
+[[ -t 0 ]] && stty -ixon
+
 # Environment
 export EDITOR="nvim"
 export VISUAL="nvim"

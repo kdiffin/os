@@ -1,4 +1,6 @@
--- Zero-plugin native Neovim 0.13 LSP configuration.
+-- Zero-plugin native Neovim 0.13 LSP configuration (lazy per filetype).
+
+local M = {}
 
 -- Crisp Void diagnostics
 vim.diagnostic.config({
@@ -155,36 +157,27 @@ local servers = {
   },
 }
 
--- Register all configs cleanly
-for name, cfg in pairs(servers) do
-  vim.lsp.config[name] = cfg
-end
+-- Filetype -> ordered server preference list (only matching server is enabled)
+local ft_servers = {
+  go = { "gopls" },
+  gomod = { "gopls" },
+  gowork = { "gopls" },
+  gotmpl = { "gopls" },
+  c = { "clangd" },
+  cpp = { "clangd" },
+  objc = { "clangd" },
+  objcpp = { "clangd" },
+  python = { "basedpyright", "pyright", "pylsp" },
+  yaml = { "yamlls" },
+  ["yaml.docker-compose"] = { "yamlls" },
+  markdown = { "marksman", "markdown_oxide" },
+  sh = { "bashls" },
+  bash = { "bashls" },
+  lua = { "lua_ls" },
+}
 
--- Enable only installed executables (and pick one per multi-option language)
-local function enable_if_installed(name)
-  local cmd = servers[name].cmd[1]
-  if vim.fn.executable(cmd) == 1 then
-    vim.lsp.enable(name)
-    return true
-  end
-  return false
-end
-
-local function enable_first_installed(names)
-  for _, name in ipairs(names) do
-    if enable_if_installed(name) then
-      return
-    end
-  end
-end
-
-enable_if_installed("gopls")
-enable_if_installed("clangd")
-enable_first_installed({ "basedpyright", "pyright", "pylsp" })
-enable_if_installed("yamlls")
-enable_first_installed({ "marksman", "markdown_oxide" })
-enable_if_installed("bashls")
-enable_if_installed("lua_ls")
+local checked_ft = {}
+local enabled_server = {}
 
 -- Buffer-local LSP keymaps, native completion, and Go format-on-save
 local lsp_group = vim.api.nvim_create_augroup("void_lsp", { clear = true })
@@ -245,3 +238,30 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
   end,
 })
+
+function M.ensure_ft(ft)
+  if checked_ft[ft] then
+    return
+  end
+  checked_ft[ft] = true
+
+  local candidates = ft_servers[ft]
+  if not candidates then
+    return
+  end
+
+  for _, name in ipairs(candidates) do
+    if enabled_server[name] then
+      return
+    end
+    local cfg = servers[name]
+    if cfg and vim.fn.executable(cfg.cmd[1]) == 1 then
+      enabled_server[name] = true
+      vim.lsp.config[name] = cfg
+      vim.lsp.enable(name)
+      return
+    end
+  end
+end
+
+return M

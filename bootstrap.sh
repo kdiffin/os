@@ -59,6 +59,13 @@ if [[ -f "$REPO_DIR/system/greetd/config.toml" ]]; then
     sudo install -Dm644 "$REPO_DIR/system/greetd/config.toml" /etc/greetd/config.toml
 fi
 
+# Void's default iptables/finish flushes Docker's DOCKER-FORWARD chains every 1s
+# when /etc/iptables/iptables.rules does not exist.
+if [[ ! -f /etc/iptables/iptables.rules ]]; then
+    echo "==> Disabling empty iptables/ip6tables services (prevents Docker flush loop)..."
+    sudo rm -f /var/service/iptables /var/service/ip6tables
+fi
+
 echo "==> Enabling runit services..."
 while IFS= read -r svc; do
     [[ -z "$svc" || "$svc" =~ ^# ]] && continue

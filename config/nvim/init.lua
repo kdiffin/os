@@ -1,11 +1,47 @@
 -- Stock, zero-plugin Neovim configuration for Void Linux.
 
+-- Enable Lua bytecode loader cache first for fastest startup.
+if vim.loader then
+  vim.loader.enable()
+end
+
+-- Disable unused language providers.
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+
+-- Disable unused built-in plugins (keep netrw for <leader>e).
+local disabled_plugins = {
+  "gzip",
+  "tar",
+  "tarPlugin",
+  "zip",
+  "zipPlugin",
+  "nvim_zip_plugin",
+  "getscript",
+  "getscriptPlugin",
+  "vimball",
+  "vimballPlugin",
+  "2html_plugin",
+  "logiPat",
+  "rrhelper",
+  "tutor_mode_plugin",
+  "spellfile_plugin",
+  "matchit",
+  "remote_plugins",
+  "fzf",
+}
+for _, plugin in ipairs(disabled_plugins) do
+  vim.g["loaded_" .. plugin] = 1
+end
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- Ensure local colors/ loads even when invoked with `nvim -u <path>/init.lua`.
+-- Ensure local colors/ and lua/ load even when invoked with `nvim -u <path>/init.lua`.
 local config_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
-if not vim.tbl_contains(vim.opt.rtp:get(), config_dir) then
+if not vim.o.rtp:find(config_dir, 1, true) then
   vim.opt.rtp:prepend(config_dir)
 end
 
@@ -15,8 +51,13 @@ opt.termguicolors = true
 opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
-opt.cursorline = true
+opt.cursorline = false
 opt.scrolloff = 6
+opt.synmaxcol = 240
+opt.redrawtime = 1500
+opt.ttimeoutlen = 10
+opt.timeoutlen = 400
+opt.updatetime = 300
 opt.ignorecase = true
 opt.smartcase = true
 opt.incsearch = true
@@ -25,8 +66,7 @@ opt.splitright = true
 opt.splitbelow = true
 opt.undofile = true
 opt.swapfile = false
-opt.clipboard = "unnamedplus"
-opt.updatetime = 250
+opt.clipboard = ""
 opt.expandtab = true
 opt.shiftwidth = 4
 opt.tabstop = 4
@@ -37,8 +77,11 @@ opt.path:append("**")
 opt.wildmenu = true
 opt.wildignore:append({ "*/.git/*", "*/node_modules/*" })
 opt.laststatus = 2
-opt.showmode = false
+opt.showmode = true
 opt.fillchars = { eob = " " }
+
+-- Pure native C statusline (zero Lua or Vimscript evaluation per cursor move)
+opt.statusline = "%#StatusLine# %f %m%r%=%#StatusLineDim#%y %#StatusLine# %l:%c %#StatusLineDim# %p%% "
 
 -- Netrw
 vim.g.netrw_banner = 0
@@ -47,11 +90,13 @@ vim.g.netrw_winsize = 25
 
 -- Colorscheme (reads ~/.config/theme/current, defaults to dark)
 local function read_theme()
-  local config_root = vim.env.XDG_CONFIG_HOME or vim.fn.expand("~/.config")
-  local path = config_root .. "/theme/current"
-  if vim.fn.filereadable(path) == 1 then
-    local lines = vim.fn.readfile(path)
-    if #lines > 0 and vim.trim(lines[1]) == "light" then
+  local home = vim.env.HOME or ""
+  local config_root = vim.env.XDG_CONFIG_HOME or (home .. "/.config")
+  local f = io.open(config_root .. "/theme/current", "r")
+  if f then
+    local line = f:read("*l")
+    f:close()
+    if line and line:match("^%s*light%s*$") then
       return "light"
     end
   end
@@ -60,37 +105,47 @@ end
 
 vim.cmd.colorscheme(read_theme() == "light" and "void-light" or "void")
 
--- Minimal native statusline (Void gray & white)
-local mode_names = {
-  n = "NORMAL",
-  no = "OP-PENDING",
-  v = "VISUAL",
-  V = "V-LINE",
-  ["\22"] = "V-BLOCK",
-  s = "SELECT",
-  S = "S-LINE",
-  ["\19"] = "S-BLOCK",
-  i = "INSERT",
-  ic = "INSERT",
-  R = "REPLACE",
-  Rv = "V-REPLACE",
-  c = "COMMAND",
-  t = "TERMINAL",
-}
+-- Non-blocking X11 clipboard sync on yank only (keeps dd/x/c/p pure in-memory)
+local has_xclip = nil
+local clip_timer = nil
+local clip_job = nil
 
-function _G.void_statusline_mode()
-  local m = vim.api.nvim_get_mode().mode
-  return mode_names[m] or m:upper()
+local function copy_to_xclip_async(text)
+  if not vim.env.DISPLAY or vim.env.DISPLAY == "" then
+    return
+  end
+  if has_xclip == nil then
+    has_xclip = vim.fn.executable("xclip") == 1
+  end
+  if not has_xclip then
+    return
+  end
+  if not clip_timer then
+    clip_timer = vim.uv.new_timer()
+    if clip_timer then
+      clip_timer:unref()
+    end
+  end
+  if not clip_timer then
+    return
+  end
+  clip_timer:stop()
+  clip_timer:start(15, 0, vim.schedule_wrap(function()
+    if clip_job and clip_job > 0 then
+      pcall(vim.fn.jobstop, clip_job)
+    end
+    local j = vim.fn.jobstart({ "xclip", "-quiet", "-i", "-selection", "clipboard" }, {
+      detach = true,
+      cwd = "/",
+    })
+    if j > 0 then
+      vim.fn.chansend(j, text)
+      vim.fn.chanclose(j, "stdin")
+      vim.fn.chanclose(j, "stdout")
+      clip_job = j
+    end
+  end))
 end
-
-opt.statusline = table.concat({
-  "%#StatusLineMode# %{v:lua.void_statusline_mode()} ",
-  "%#StatusLine# %f %m%r",
-  "%=",
-  "%#StatusLineDim#%{&filetype != '' ? &filetype : 'plain'} ",
-  "%#StatusLine# %l:%c ",
-  "%#StatusLineDim# %p%% ",
-})
 
 -- Autocmds
 local augroup = vim.api.nvim_create_augroup("void_config", { clear = true })
@@ -112,7 +167,40 @@ vim.api.nvim_create_autocmd("QuickFixCmdPost", {
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup,
   callback = function()
-    vim.hl.on_yank({ timeout = 150 })
+    vim.hl.hl_op({ timeout = 150 })
+    local ev = vim.v.event
+    if ev.operator == "y" and ev.regname == "" then
+      local text = table.concat(ev.regcontents, "\n")
+      if ev.regtype == "V" then
+        text = text .. "\n"
+      end
+      copy_to_xclip_async(text)
+    end
+  end,
+})
+
+-- Lazy-load native 0.13 LSP only for supported filetypes
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
+  pattern = {
+    "go",
+    "gomod",
+    "gowork",
+    "gotmpl",
+    "c",
+    "cpp",
+    "objc",
+    "objcpp",
+    "python",
+    "yaml",
+    "yaml.docker-compose",
+    "markdown",
+    "sh",
+    "bash",
+    "lua",
+  },
+  callback = function(args)
+    require("lsp").ensure_ft(args.match)
   end,
 })
 
@@ -124,6 +212,12 @@ map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
 map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+
+-- Explicit system clipboard yank and paste
+map({ "n", "v" }, "<leader>y", '"+y', { desc = "Yank to system clipboard" })
+map("n", "<leader>Y", '"+Y', { desc = "Yank line to system clipboard" })
+map({ "n", "v" }, "<leader>p", '"+p', { desc = "Paste from system clipboard" })
+map({ "n", "v" }, "<leader>P", '"+P', { desc = "Paste before from system clipboard" })
 
 -- Toggle netrw
 map("n", "<leader>e", function()
@@ -331,6 +425,3 @@ end
 
 map({ "n", "t" }, "<C-/>", toggle_terminal, { desc = "Toggle floating terminal" })
 map({ "n", "t" }, "<C-_>", toggle_terminal, { desc = "Toggle floating terminal" })
-
--- Native LSP (zero-plugin Neovim 0.13)
-require("lsp")

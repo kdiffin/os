@@ -224,6 +224,22 @@ const NODES = [
     pkg: "lazygit"
   },
   {
+    id: "k3d", layer: "cli", name: "k3d + kubectl + k9s", role: "local k8s cluster",
+    desc: "Local Kubernetes in Docker with k3d, kubectl, k9s TUI, helm, stern, kustomize, and k/kgp/kgs/kga bash aliases.",
+    config: "~/os/bin/os-sys-apply & ~/os/packages/xbps.txt",
+    keys: ["k3d cluster create dev --agents 1 --wait", "k9s", "k / kgp / kgs / kga"],
+    deps: ["docker", "bash"],
+    pkg: "k3d"
+  },
+  {
+    id: "ebpf", layer: "cli", name: "bpftrace + perf", role: "eBPF & systems tracing",
+    desc: "Kernel and systems observability stack: bpftrace, bpftool, perf, valgrind, wireshark, vegeta, hey, hyperfine, iperf3, fio, grpcurl, buf.",
+    config: "~/os/bin/os-sys-apply & ~/os/packages/xbps.txt",
+    keys: ["sudo bpftrace -e '...'", "perf top", "hyperfine <cmd>"],
+    deps: ["bash"],
+    pkg: "bpftrace"
+  },
+  {
     id: "obsidian", layer: "cli", name: "obsidian (flatpak)", role: "notes vault",
     desc: "User-scoped Flatpak install from Flathub.",
     config: "flatpak --user (md.obsidian.Obsidian)",
@@ -286,6 +302,7 @@ const SCRIPT_ROLES = {
   "os-map": "launch this Go system-map web app on 127.0.0.1:8080",
   "os-power-apply": "install and activate TLP, thermald, and zramen power stack",
   "os-reconcile": "verify symlinks, detect drift, and sync dotfiles to git",
+  "os-sys-apply": "install systems/k8s/eBPF stack and verify docker",
   "os-theme": "switch Void dark / Plan 9 light theme live across desktop and shell"
 };
 

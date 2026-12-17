@@ -35,9 +35,22 @@ echo "==> Installing systems & distributed testing packages..."
 "${SUDO[@]}" xbps-install -Sy "${SYS_PKGS[@]}"
 
 echo ""
+echo "==> Checking for Void iptables flush-loop conflict with Docker..."
+IPTABLES_FIXED=false
+if [[ ! -f /etc/iptables/iptables.rules ]] && [[ -e /var/service/iptables || -e /var/service/ip6tables ]]; then
+    # Void's default iptables/finish flushes Docker's DOCKER-FORWARD chains every 1s
+    # when /etc/iptables/iptables.rules does not exist.
+    echo "  removing empty /var/service/iptables and /var/service/ip6tables..."
+    "${SUDO[@]}" rm -f /var/service/iptables /var/service/ip6tables
+    IPTABLES_FIXED=true
+fi
+
+echo ""
 echo "==> Verifying docker runit service..."
+DOCKER_NEWLY_ENABLED=false
 if [[ -d /etc/sv/docker && ! -e /var/service/docker ]]; then
     "${SUDO[@]}" ln -s /etc/sv/docker /var/service/docker
+    DOCKER_NEWLY_ENABLED=true
     echo "  enabled /var/service/docker"
     for _ in 1 2 3 4 5 6; do
         [[ -e /var/service/docker/supervise/ok ]] && break
@@ -45,6 +58,11 @@ if [[ -d /etc/sv/docker && ! -e /var/service/docker ]]; then
     done
 elif [[ ! -e /var/service/docker ]]; then
     echo "  warning: /var/service/docker is not enabled and /etc/sv/docker was not found" >&2
+fi
+
+if [[ "$IPTABLES_FIXED" == true && "$DOCKER_NEWLY_ENABLED" == false && -e /var/service/docker ]]; then
+    echo "  restarting docker to restore DOCKER-FORWARD chains..."
+    "${SUDO[@]}" sv restart docker || true
 fi
 
 if [[ -e /var/service/docker ]]; then

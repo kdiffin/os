@@ -4,6 +4,8 @@ This repository stores the configuration for a minimal Void Linux (glibc) system
 It uses `runit`, `greetd`, `sway` (Wayland), `Ghostty`, `Neovim`, Doom `Emacs` (`emacs-pgtk`), and `bash`.
 Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
 
+![Void Linux Sway Desktop](assets/desktop.png)
+
 ## Table of Contents
 
 - [Structure](#structure)

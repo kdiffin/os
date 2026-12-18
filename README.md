@@ -19,6 +19,7 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
 - `README.md`: System overview, keybindings, and dotfiles workflow.
 - `GUIDE.md`: Step-by-step Void Linux installation and usage reference.
 - `REVIEW.md`: System change summary, config edit/reload map, and verification checklist.
+- `ROADMAP.md`: Open manual tasks and future plans.
 - `AGENTS.md`: Rules and system facts for AI agents.
 - `bootstrap.sh`: Installs packages, copies `system/` configs to `/etc/`, configures PipeWire and ALSA, enables `runit` services, installs Flatpak Obsidian, links dotfiles, and sets up Doom Emacs.
 - `packages/xbps.txt`: List of Void Linux packages, Wayland/Sway tools, audio/Bluetooth, VA-API, portals, emoji fonts, and LSP servers.
@@ -125,6 +126,7 @@ All configs in `~/os/config/` are symlinked to `~/.config/` or `~`. When you edi
    ```
 
 See `REVIEW.md` for the system change summary, edit-and-reload map, and verification checklist.
+All open tasks and future plans live in `ROADMAP.md`.
 
 ## Private Files
 

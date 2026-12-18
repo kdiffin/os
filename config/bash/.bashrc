@@ -11,6 +11,7 @@ export EDITOR="nvim"
 export VISUAL="nvim"
 export BAT_THEME="ansi"
 [[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin:$PATH"
+[[ -d "$HOME/.config/emacs/bin" && ":$PATH:" != *":$HOME/.config/emacs/bin:"* ]] && export PATH="$HOME/.config/emacs/bin:$PATH"
 [[ -d "$HOME/os/bin" && ":$PATH:" != *":$HOME/os/bin:"* ]] && export PATH="$HOME/os/bin:$PATH"
 
 # History

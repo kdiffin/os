@@ -132,6 +132,16 @@ if command -v nvim >/dev/null 2>&1; then
     shopt -u nullglob
 fi
 
+# Live reload running Emacs GUI/daemon via emacsclient
+if command -v emacsclient >/dev/null 2>&1; then
+    emacs_expr="(when (fboundp 'void/apply-theme) (void/apply-theme \"${theme}\"))"
+    if command -v timeout >/dev/null 2>&1; then
+        timeout 2 emacsclient --eval "$emacs_expr" >/dev/null 2>&1 || true
+    else
+        emacsclient --eval "$emacs_expr" >/dev/null 2>&1 || true
+    fi
+fi
+
 # Live reload Ghostty via GTK DBus GAction when single-instance is registered
 ghostty_reloaded=false
 if [[ -n "${DISPLAY:-}" ]] && command -v gdbus >/dev/null 2>&1; then

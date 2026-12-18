@@ -103,6 +103,8 @@ noto-fonts-ttf
 ghostty
 tmux
 neovim
+emacs-gtk3
+libvterm-devel
 lazygit
 bash-completion
 ripgrep

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# os-emacs-apply: Install GUI Emacs (emacs-gtk3 + libvterm-devel) and sync Doom Emacs.
+set -euo pipefail
+
+if [[ "${EUID}" -eq 0 ]]; then
+    echo "error: run os-emacs-apply as your normal user (it invokes sudo only for xbps-install)" >&2
+    exit 1
+fi
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EMACS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/emacs"
+EMACS_PKGS=(emacs-gtk3 libvterm-devel)
+
+echo "==> Checking Emacs packages (${EMACS_PKGS[*]})..."
+MISSING_PKGS=()
+for pkg in "${EMACS_PKGS[@]}"; do
+    if ! xbps-query "$pkg" >/dev/null 2>&1; then
+        MISSING_PKGS+=("$pkg")
+    fi
+done
+
+if [[ ${#MISSING_PKGS[@]} -gt 0 ]]; then
+    echo "==> Installing: ${MISSING_PKGS[*]}"
+    sudo xbps-install -Sy "${MISSING_PKGS[@]}"
+else
+    echo "  all Emacs packages already installed"
+fi
+
+echo "==> Refreshing dotfile symlinks..."
+"$REPO_DIR/bootstrap.sh" --links
+
+if [[ ! -d "$EMACS_DIR/.git" ]]; then
+    echo "==> Cloning Doom Emacs into $EMACS_DIR..."
+    git clone --depth 1 https://github.com/doomemacs/doomemacs "$EMACS_DIR"
+fi
+
+if [[ ! -d "$EMACS_DIR/sources/doom+/modules" ]]; then
+    echo "==> Initializing Doom modules submodule..."
+    git -C "$EMACS_DIR" submodule update --init --depth 1
+fi
+
+export PATH="$EMACS_DIR/bin:$HOME/os/bin:$HOME/.local/bin:$PATH"
+
+if [[ ! -d "$EMACS_DIR/.local/straight" ]]; then
+    echo "==> Running initial Doom Emacs install (this downloads and compiles packages)..."
+    "$EMACS_DIR/bin/doom" --force install --no-config --env --aot
+else
+    echo "==> Syncing Doom Emacs..."
+    "$EMACS_DIR/bin/doom" --force sync --env --aot
+fi
+
+echo "==> Verifying Emacs and Void themes..."
+emacs --batch \
+    --eval "(add-to-list 'custom-theme-load-path \"$HOME/.config/doom/themes\")" \
+    --eval "(load-theme 'void-dark t)" \
+    --eval "(load-theme 'void-light t)" \
+    --eval '(princ (format "Emacs %s | themes OK (void-dark, void-light)\n" emacs-version))'
+
+echo ""
+echo "==> Done! Launch GUI Doom Emacs with:"
+echo "  emacs &"
+echo "  (or via dmenu: Mod+d -> emacs)"
+echo ""
+echo "Quick keys: SPC . (files), SPC / (rg search), SPC b b (buffers),"
+echo "            SPC g g (magit), SPC o t (vterm), SPC o e (eshell)."

@@ -133,11 +133,11 @@ Two clean options:
 
 ### Unified OS TUI (`os tui` / Settings)
 
-Build one terminal UI to configure and inspect the whole OS from a single place:
+Build one terminal UI in Go with **Bubble Tea** to configure and inspect the whole OS from a single place. Follow Unix simplicity and *A Philosophy of Software Design* (deep, small modules; minimal state; delegate real work to existing CLI tools instead of reimplementing them):
 
-- **Live hardware controls**: Adjust display brightness (`brightnessctl`) and audio volume/mute (`pamixer` / `wpctl`) interactively.
-- **Desktop toggles**: Switch Void dark and Plan 9 light themes (`os theme toggle`) and toggle `gammastep` night light (`4000K`).
-- **Connectivity shortcuts**: Open Bluetooth controls (`os bt` / `bluetoothctl`) and Wi-Fi setup (`nmtui`) directly.
-- **System monitor launcher**: Spin up `btop` automatically for live CPU, memory, disk, and process inspection.
-- **System settings & config map**: Show an interactive map of where every OS config lives and open any config file directly in `nvim`.
+- **Audio & display controls**: Adjust display brightness (`brightnessctl`), control volume/mute and switch audio outputs/mics (`wpctl` / `pactl`), toggle `gammastep` night light (`4000K`), and switch Void dark / Plan 9 light themes (`os theme toggle`).
+- **Power & lab switchboard**: Show live battery wattage and TLP mode (`ac` / `bat` / IdeaPad conservation), start or stop the `k3d` `dev` cluster in one keypress to save battery, and inspect `runit` service status.
+- **Connectivity shortcuts**: Toggle Bluetooth and connect paired devices (`os bt`), and jump into `nmtui` for Wi-Fi.
+- **Monitors & tools**: Launch `btop` automatically for live system monitoring, plus one-key jumps to `k9s`, `lazygit`, `os fetch`, and `os reconcile --sync`.
+- **Config & keybind browser**: List every tracked config (`sway`, `nvim`, `doom`, `ghostty`, `tmux`, `bash`, `tlp`, `greetd`) with its path and symlink status, open any file directly in `nvim`, and provide a searchable keybind cheat-sheet.
 

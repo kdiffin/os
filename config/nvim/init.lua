@@ -36,6 +36,10 @@ for _, plugin in ipairs(disabled_plugins) do
   vim.g["loaded_" .. plugin] = 1
 end
 
+-- Cap built-in matchparen search so fast scrolling never stalls on large files.
+vim.g.matchparen_timeout = 20
+vim.g.matchparen_insert_timeout = 20
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 

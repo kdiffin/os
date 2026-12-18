@@ -119,6 +119,8 @@ tlp
 thermald
 zramen
 powertop
+mesa-dri
+mesa-vulkan-intel
 intel-media-driver
 
 # Systems & distributed testing

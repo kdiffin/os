@@ -2,11 +2,22 @@
 
 Use this guide to review the Void Linux setup, inspect git history, edit configs, and check live system state.
 
+## Table of Contents
+
+- [1. Summary of Changes](#1-summary-of-changes)
+- [2. Backup Restoration Summary](#2-backup-restoration-summary)
+- [3. Neovim Performance and Scroll Tuning](#3-neovim-performance-and-scroll-tuning)
+- [4. Review Git History Yourself](#4-review-git-history-yourself)
+- [5. Where Every Config Lives (Edit and Reload Map)](#5-where-every-config-lives-edit-and-reload-map)
+- [6. Quick Verification Checklist](#6-quick-verification-checklist)
+- [7. Left for You (Manual Tasks)](#7-left-for-you-manual-tasks)
+  - [Host Firewall (Recommended on Shared or Public Wi-Fi)](#host-firewall-recommended-on-shared-or-public-wi-fi)
+
 ## 1. Summary of Changes
 
-- **Base OS & Reproducibility**: Void Linux (glibc) with `runit`. `packages/xbps.txt` tracks 143 packages and `runit/services.txt` tracks 13 services. One command (`./bootstrap.sh`) reproduces the full system on a fresh install: packages, PipeWire/ALSA, `/etc/` configs, `runit` services, Flatpak Obsidian, dotfile symlinks, Doom Emacs, and user groups.
+- **Base OS & Reproducibility**: Void Linux (glibc) with `runit`. `packages/xbps.txt` tracks 144 packages and `runit/services.txt` tracks 13 services. One command (`./bootstrap.sh`) reproduces the full system on a fresh install: packages, PipeWire/ALSA, `/etc/` configs, `runit` services, Flatpak Obsidian, dotfile symlinks, Doom Emacs, and user groups.
 - **Sway (Wayland) Desktop & Login**: `greetd` + `tuigreet` on VT7 starts `os-sway-session` (`dbus-run-session sway`). TTY1 to TTY6 stay available as rescue consoles. Includes `wmenu-run`, `swaylock` (`os-lock`), `swayidle` auto-lock/DPMS, `grim` + `slurp` + `wl-copy` screenshots, `wl-clip-persist`, `gammastep` (`4000K`), `xdg-desktop-portal-wlr` + `xdg-desktop-portal-gtk`, `noto-fonts-emoji`, and Intel VA-API. Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
-- **Unified `os` CLI & Bash Completion** (`bin/os`, `config/bash/.bashrc`): Single entry point for `os status`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, and `os apply <sway|emacs|power|login|sys|links>` with tab completion. Existing `bin/os-*` scripts stay intact for Sway keybinds and `greetd`.
+- **Unified `os` CLI & Bash Completion** (`bin/os`, `config/bash/.bashrc`): Single entry point for `os status`, `os fetch` (`fastfetch`), `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, and `os apply <sway|emacs|power|login|sys|links>` with tab completion. Existing `bin/os-*` scripts stay intact for Sway keybinds and `greetd`.
 - **Audio (`PipeWire` + `WirePlumber` + ALSA)**: Sway starts `pipewire`, which spawns `wireplumber` and `pipewire-pulse` via `/etc/pipewire/pipewire.conf.d/`. ALSA routes through PipeWire via `/etc/alsa/conf.d/`.
 - **Bluetooth (`bluez` + `os bt`)**: `bluetoothd` runs under `runit`. Use `os bt` (`status`, `on`, `off`, `scan`, `devices`, `connect <mac>`, `disconnect [mac]`, `ctl`) to unblock/block `rfkill`, power the controller, and manage devices.
 - **Zero-Lag Power Stack (`tlp` + `thermald` + `zramen`)**: `system/tlp/99-void-minimal.conf` keeps `CPU_BOOST_ON_BAT=1` and `balance_performance` on AC and battery so coding stays responsive on battery.
@@ -23,7 +34,7 @@ Personal and work directories were restored from Google Drive and verified with 
 - Legacy `.config/` files from the previous OS were skipped so they do not overwrite Void dotfiles.
 - `~/os/private/` remains git-ignored and keeps local secrets such as `rclone.conf`.
 
-## 3. Neovim Performance & Scroll Tuning
+## 3. Neovim Performance and Scroll Tuning
 
 Stock Neovim 0.13 was profiled in a real PTY and tuned for low latency:
 
@@ -47,11 +58,11 @@ git -C ~/os diff HEAD~3..HEAD --stat
 git -C ~/os diff b74f5ce~1..b74f5ce
 ```
 
-## 5. Where Every Config Lives (Edit & Reload Map)
+## 5. Where Every Config Lives (Edit and Reload Map)
 
 | Component | Repo File | Live Path | How to Apply / Test |
 | --- | --- | --- | --- |
-| Unified CLI | `~/os/bin/os` | `os` (in `PATH`) | Run `os help`, `os status`, `os bt` |
+| Unified CLI | `~/os/bin/os` | `os` (in `PATH`) | Run `os help`, `os status`, `os fetch`, `os bt` |
 | Sway (Wayland) | `~/os/config/sway/config` (`theme-*.conf`) | `~/.config/sway/config` | Press `Super+Shift+r` or run `swaymsg reload` |
 | Sway session | `~/os/bin/os-sway-session` | Invoked by `greetd` | Takes effect on next login |
 | Boot login | `~/os/system/greetd/config.toml` | `/etc/greetd/config.toml` | Run `os apply login` (takes effect on VT7 / reboot) |
@@ -78,6 +89,7 @@ git -C ~/os diff b74f5ce~1..b74f5ce
 1. **Inspect live system and dotfiles state**:
    ```sh
    os status
+   os fetch
    ```
 2. **Test Bluetooth CLI**:
    ```sh
@@ -102,7 +114,7 @@ git -C ~/os diff b74f5ce~1..b74f5ce
 
 ## 7. Left for You (Manual Tasks)
 
-### Host Firewall (Recommended on Shared / Public Wi-Fi)
+### Host Firewall (Recommended on Shared or Public Wi-Fi)
 
 Void currently has no active inbound host firewall (empty `iptables`/`ip6tables` services were disabled to stop the Docker flush loop). Adding a host firewall protects `sshd` (port 22), published `k3d`/Docker ports, and local dev servers when you connect to shared or public Wi-Fi.
 

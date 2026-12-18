@@ -2,6 +2,18 @@
 
 Use this guide on your phone while you install Void Linux.
 
+## Table of Contents
+
+- [1. Disk Partitions (`/dev/nvme0n1`)](#1-disk-partitions-devnvme0n1)
+- [2. Void Installer Steps](#2-void-installer-steps)
+- [3. First Boot Setup (Full Reproducibility)](#3-first-boot-setup-full-reproducibility)
+- [4. Restore Private Files and Backup](#4-restore-private-files-and-backup)
+- [5. Sway (Wayland) Keybindings](#5-sway-wayland-keybindings)
+- [6. Audio (`PipeWire`) and Bluetooth (`bluez`)](#6-audio-pipewire-and-bluetooth-bluez)
+- [7. Shell and Tools (`bash`)](#7-shell-and-tools-bash)
+- [8. Stock Neovim 0.13 and Native LSP](#8-stock-neovim-013-and-native-lsp)
+- [9. Doom Emacs Quick Start (`emacs-pgtk`)](#9-doom-emacs-quick-start-emacs-pgtk)
+
 ## 1. Disk Partitions (`/dev/nvme0n1`)
 
 Do not run `cfdisk`. Keep the current partition table.
@@ -48,7 +60,7 @@ Log in as `kdiffin`.
    - Connect to Wi-Fi (if needed) with `nmtui`.
    - If you ever need Xorg + `i3` fallback from a TTY, run `startx`.
 
-## 4. Restore Private Files & Backup
+## 4. Restore Private Files and Backup
 
 1. Copy `rclone.conf` from Google Drive (`os-private/rclone.conf`) to `~/os/private/rclone.conf`, then link it:
    ```sh
@@ -85,7 +97,7 @@ Log in as `kdiffin`.
 - Media / brightness keys: Volume (`pamixer`) and backlight (`brightnessctl`)
 - Run Obsidian (Wayland native): `obsidian`
 
-## 6. Audio (`PipeWire`) & Bluetooth (`bluez`)
+## 6. Audio (`PipeWire`) and Bluetooth (`bluez`)
 
 - **Audio**: `pipewire` starts with Sway and spawns `wireplumber` and `pipewire-pulse`. ALSA routes through PipeWire automatically.
   - Check volume: `pamixer --get-volume-human`
@@ -100,7 +112,7 @@ Log in as `kdiffin`.
   os bt ctl            # open interactive bluetoothctl for first-time pairing
   ```
 
-## 7. Shell & Tools (`bash`)
+## 7. Shell and Tools (`bash`)
 
 - `Ctrl + r`: Fuzzy history search (`fzf`)
 - `Ctrl + t`: Fuzzy file search with `bat` preview (`fzf` + `fd`)
@@ -109,6 +121,7 @@ Log in as `kdiffin`.
 - `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
 - `os help` / `os status`: Unified CLI help and live 1-screen system summary
+- `os fetch [args...]`: Show system information with `fastfetch`
 - `os bt [on|off|status|scan|devices|connect|disconnect|ctl]`: Control Bluetooth and `rfkill`
 - `os theme [toggle|dark|light|status]`: Switch Void dark and Plan 9 light themes live (including GTK 3/4 and `gsettings`)
 - `os lock`: Lock screen with theme-aware Void lockscreen image
@@ -116,7 +129,7 @@ Log in as `kdiffin`.
 - `os apply <sway|emacs|power|login|sys|links>`: Run an apply script or refresh dotfile symlinks
 - `os map`: Start the Go system dependency map on `http://127.0.0.1:8080`
 
-## 8. Stock Neovim 0.13 & Native LSP
+## 8. Stock Neovim 0.13 and Native LSP
 
 Zero-plugin config (`config/nvim/init.lua` and `config/nvim/lua/lsp.lua`) using `xbps` LSP servers (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`):
 

@@ -31,6 +31,7 @@ SWAY_PKGS=(
     bluez
     noto-fonts-emoji
     libva-utils
+    fastfetch
 )
 
 echo "==> Checking Sway, Wayland, audio, Bluetooth, and Emacs packages..."
@@ -119,7 +120,7 @@ echo "==> Refreshing dotfile symlinks..."
 
 echo ""
 echo "==> Summary:"
-echo "  Packages: Sway/Wayland stack, PipeWire+ALSA, bluez, portals, emoji, libva-utils, emacs-pgtk"
+echo "  Packages: Sway/Wayland stack, PipeWire+ALSA, bluez, portals, emoji, libva-utils, emacs-pgtk, fastfetch"
 echo "  PipeWire: /etc/pipewire/pipewire.conf.d/{10-wireplumber,20-pipewire-pulse}.conf"
 echo "  ALSA:     /etc/alsa/conf.d/{50-pipewire,99-pipewire-default}.conf"
 echo "  Services: bluetoothd enabled; touchegg & iptables/ip6tables disabled"

@@ -47,6 +47,7 @@ pciutils
 usbutils
 htop
 btop
+fastfetch
 strace
 sysstat
 

@@ -2,6 +2,12 @@
 
 Read this file before you change the system.
 
+## Table of Contents
+
+- [System Facts](#system-facts)
+- [Dotfiles Layout](#dotfiles-layout)
+- [Rules](#rules)
+
 ## System Facts
 
 - Operating system: Void Linux (glibc).

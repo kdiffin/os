@@ -4,6 +4,16 @@ This repository stores the configuration for a minimal Void Linux (glibc) system
 It uses `runit`, `greetd`, `sway` (Wayland), `Ghostty`, `Neovim`, Doom `Emacs` (`emacs-pgtk`), and `bash`.
 Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
 
+## Table of Contents
+
+- [Structure](#structure)
+- [Setup on a Fresh Void Linux Install](#setup-on-a-fresh-void-linux-install)
+- [Sway Keybindings](#sway-keybindings)
+- [Desktop, Audio, Bluetooth, and Power](#desktop-audio-bluetooth-and-power)
+- [Terminal, Editors, and Shell Defaults](#terminal-editors-and-shell-defaults)
+- [Dotfiles Workflow](#dotfiles-workflow)
+- [Private Files](#private-files)
+
 ## Structure
 
 - `README.md`: System overview, keybindings, and dotfiles workflow.
@@ -20,7 +30,7 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
   - `system/xorg/30-touchpad.conf` -> `/etc/X11/xorg.conf.d/30-touchpad.conf` (`libinput` tap-to-click for Xorg fallback)
 - `config/`: Configuration files for `bash`, `doom`, `dunst`, `ghostty`, `git`, `gtk-3.0`, `gtk-4.0`, `i3`, `i3status`, `nvim`, `sway`, `theme`, `tmux`, `wallpaper`, and `xinit`.
 - `bin/`: Personal shell scripts, added to `PATH` by `.bashrc`:
-  - `os`: Unified CLI dispatcher (`os status`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, `os apply <target>`).
+  - `os`: Unified CLI dispatcher (`os status`, `os fetch`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, `os apply <target>`).
   - `obsidian`: Launches Flatpak Obsidian with native Wayland flags on Sway.
   - `os-emacs-apply`: Installs `emacs-pgtk` + `libvterm-devel`, clones/syncs Doom Emacs, and verifies Void themes.
   - `os-lock`: Theme-aware `swaylock` (Wayland) / `i3lock` (X11) screen lock with Void dark and light images.
@@ -85,6 +95,7 @@ One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsid
   - `Alt+C`: Fuzzy directory jump (`fzf`).
   - `z <dir>` / `zi`: Smart directory jump (`zoxide`).
   - `rg <pattern>`: Fast text search (`ripgrep`).
+  - `os fetch`: Show system information (`fastfetch`).
 
 ## Dotfiles Workflow
 

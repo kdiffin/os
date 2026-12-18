@@ -44,7 +44,7 @@ _os_complete() {
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
     if (( COMP_CWORD == 1 )); then
-        COMPREPLY=( $(compgen -W "status bt theme lock map reconcile apply help" -- "$cur") )
+        COMPREPLY=( $(compgen -W "status fetch bt theme lock map reconcile apply help" -- "$cur") )
         return
     fi
 

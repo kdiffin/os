@@ -273,9 +273,9 @@ const NODES = [
   // Layer 5: dotfiles & reconciliation
   {
     id: "oscli", layer: "dotfiles", name: "os CLI", role: "unified command hub",
-    desc: "Unified CLI wrapper for status, Bluetooth (os bt), themes, screen lock, system map, reconcile, and apply targets with bash completion.",
+    desc: "Unified CLI wrapper for status, fastfetch (os fetch), Bluetooth (os bt), themes, screen lock, system map, reconcile, and apply targets with bash completion.",
     config: "~/os/bin/os & ~/os/config/bash/.bashrc",
-    keys: ["os help", "os status", "os bt", "os theme toggle", "os apply links"],
+    keys: ["os help", "os status", "os fetch", "os bt", "os theme toggle", "os apply links"],
     deps: ["bash", "bluetooth", "ostheme", "reconcile", "osmap"]
   },
   {
@@ -334,7 +334,7 @@ const SERVICE_ROLES = {
 };
 
 const SCRIPT_ROLES = {
-  os: "unified CLI dispatcher (status, bt, theme, lock, map, reconcile, apply)",
+  os: "unified CLI dispatcher (status, fetch, bt, theme, lock, map, reconcile, apply)",
   obsidian: "launch Flatpak Obsidian with native Wayland flags on Sway",
   "os-emacs-apply": "install native Wayland emacs-pgtk + libvterm-devel and sync Doom Emacs",
   "os-lock": "theme-aware swaylock (Wayland) / i3lock (X11) lockscreen wrapper",

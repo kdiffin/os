@@ -11,6 +11,7 @@ Usage: os <command> [args...]
 
 Commands:
   status                 Show live system, power, audio, Bluetooth, Docker/k3d, and repo status
+  fetch [args...]        Show system info via fastfetch
   bt [subcommand]        Show Bluetooth status or control Bluetooth (on|off|scan|devices|connect|disconnect|ctl)
   theme [mode]           Switch or check theme (dark|light|toggle|status)
   lock [args...]         Lock the screen (swaylock / i3lock)
@@ -300,6 +301,14 @@ cmd_status() {
     "$BIN_DIR/os-reconcile" --status
 }
 
+cmd_fetch() {
+    if ! command -v fastfetch >/dev/null 2>&1; then
+        echo "fastfetch is not installed. Run: sudo xbps-install -Sy fastfetch" >&2
+        return 1
+    fi
+    exec fastfetch "$@"
+}
+
 apply_usage() {
     cat <<'EOF'
 Usage: os apply <target> [args...]
@@ -347,6 +356,9 @@ case "$cmd" in
         ;;
     status)
         cmd_status "$@"
+        ;;
+    fetch)
+        cmd_fetch "$@"
         ;;
     bt)
         cmd_bt "$@"

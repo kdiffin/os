@@ -13,7 +13,7 @@ This repo stores my dotfiles and startup for my Void Linux setup. The motivation
 
 ![Void Linux Sway Desktop](assets/desktop.png)
 
-> [!note] AI DISCLOSURE
+> [!NOTE] AI DISCLOSURE
 > The rest of this README and repository is mainly AI generated.
 > This repository is meant to be agent first and a way to boot void linux using a harness. I have successfully dialed my setup doing so.
 

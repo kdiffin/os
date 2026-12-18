@@ -94,6 +94,7 @@ maim
 feh
 pamixer
 brightnessctl
+touchegg
 flatpak
 font-misc-misc
 dejavu-fonts-ttf

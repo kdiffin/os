@@ -10,3 +10,4 @@ tlp
 thermald
 zramen
 greetd
+touchegg

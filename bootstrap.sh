@@ -12,6 +12,9 @@ link_dotfiles() {
         [[ -d "$dir" ]] || continue
         name="$(basename "$dir")"
         [[ "$name" == "xinit" || "$name" == "bash" ]] && continue
+        if [[ -d "$HOME/.config/$name" && ! -L "$HOME/.config/$name" ]]; then
+            rmdir "$HOME/.config/$name" 2>/dev/null || true
+        fi
         ln -sfn "$dir" "$HOME/.config/$name"
         echo "  linked ~/.config/$name"
     done

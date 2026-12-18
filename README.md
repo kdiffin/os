@@ -8,7 +8,7 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
 
 - `README.md`: System overview, keybindings, and dotfiles workflow.
 - `GUIDE.md`: Step-by-step Void Linux installation and usage reference.
-- `MORNING_REVIEW.md`: System setup log, config map, and verification checklist.
+- `REVIEW.md`: System change summary, config edit/reload map, and verification checklist.
 - `AGENTS.md`: Rules and system facts for AI agents.
 - `bootstrap.sh`: Installs packages, copies `system/` configs to `/etc/`, configures PipeWire and ALSA, enables `runit` services, installs Flatpak Obsidian, links dotfiles, and sets up Doom Emacs.
 - `packages/xbps.txt`: List of Void Linux packages, Wayland/Sway tools, audio/Bluetooth, VA-API, portals, emoji fonts, and LSP servers.
@@ -18,11 +18,11 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
   - `system/tlp/99-void-minimal.conf` -> `/etc/tlp.d/99-void-minimal.conf` (zero-lag power profile: `CPU_BOOST_ON_BAT=1`, `balance_performance` on AC and battery)
   - `system/greetd/config.toml` -> `/etc/greetd/config.toml` (VT7 `tuigreet` login -> `os-sway-session`)
   - `system/xorg/30-touchpad.conf` -> `/etc/X11/xorg.conf.d/30-touchpad.conf` (`libinput` tap-to-click for Xorg fallback)
-- `config/`: Configuration files for `bash`, `doom`, `dunst`, `ghostty`, `git`, `i3`, `i3status`, `nvim`, `sway`, `theme`, `tmux`, `touchegg`, `wallpaper`, and `xinit`.
+- `config/`: Configuration files for `bash`, `doom`, `dunst`, `ghostty`, `git`, `gtk-3.0`, `gtk-4.0`, `i3`, `i3status`, `nvim`, `sway`, `theme`, `tmux`, `wallpaper`, and `xinit`.
 - `bin/`: Personal shell scripts, added to `PATH` by `.bashrc`:
+  - `os`: Unified CLI dispatcher (`os status`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, `os apply <target>`).
   - `obsidian`: Launches Flatpak Obsidian with native Wayland flags on Sway.
   - `os-emacs-apply`: Installs `emacs-pgtk` + `libvterm-devel`, clones/syncs Doom Emacs, and verifies Void themes.
-  - `os-gestures-apply`: Installs legacy X11 Touchégg touchpad gestures (Xorg fallback).
   - `os-lock`: Theme-aware `swaylock` (Wayland) / `i3lock` (X11) screen lock with Void dark and light images.
   - `os-login-apply`: Installs and enables `greetd` + `tuigreet` boot login on VT7.
   - `os-map`: Launches the Go system dependency map web app on `http://127.0.0.1:8080`.
@@ -31,7 +31,7 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
   - `os-sway-apply`: Installs and activates Sway/Wayland, PipeWire + WirePlumber + ALSA, Bluetooth (`bluez`), XDG portals, emoji fonts, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP.
   - `os-sway-session`: Wayland session wrapper invoked by `greetd` (`dbus-run-session sway`).
   - `os-sys-apply`: Installs Kubernetes, load-testing, RPC, and eBPF tools and verifies `docker`.
-  - `os-theme`: Switches Void dark and Plan 9 light themes live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, and `bash`.
+  - `os-theme`: Switches Void dark and Plan 9 light themes live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4, `gsettings`, and `bash`.
 - `web/`: Go static web app that renders the system dependency map (`os-map`).
 - `private/`: Local folder for secrets, keys, and `rclone.conf`. Git ignores this folder.
 
@@ -69,16 +69,16 @@ One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsid
 
 - **Wayland & Sway** (`config/sway/config`): Native `libinput` touchpad tap-to-click, fast keyboard repeat (`250ms` / `40Hz`), `swayidle` auto-lock (`5m`) and display off (`10m`), `wl-clip-persist` clipboard persistence, `xdg-desktop-portal-wlr` + `xdg-desktop-portal-gtk` screen sharing, `noto-fonts-emoji`, and Intel VA-API (`intel-media-driver` + `libva-utils`).
 - **Audio**: `pipewire` starts with Sway and spawns `wireplumber` and `pipewire-pulse` via `/etc/pipewire/pipewire.conf.d/`, with ALSA routed through `/etc/alsa/conf.d/`.
-- **Bluetooth**: `bluez` (`bluetoothd` runit service) managed with `bluetoothctl`.
+- **Bluetooth**: `bluez` (`bluetoothd` runit service) managed with `os bt` (`status`, `on`, `off`, `scan`, `devices`, `connect <mac>`, `disconnect [mac]`, `ctl`).
 - **Power** (`system/tlp/99-void-minimal.conf`): Tuned for zero-lag coding on AC and battery (`CPU_BOOST_ON_BAT=1`, `CPU_ENERGY_PERF_POLICY_ON_BAT=balance_performance`, `thermald`, and `zramen`).
 
 ## Terminal, Editors, and Shell Defaults
 
 - **Ghostty** (`config/ghostty/config`): Minimal Void dark (`#242424`) and Plan 9 light (`#efefea`) themes switched via `os-theme`, no titlebar, no tabs.
-- **Bash** (`config/bash/.bashrc`): Minimal Void prompt with trimmed path, git branch, dirty flag (`*`), exit status color on `›`, and `stty -ixon` so `Ctrl+S` works in `nvim`.
+- **Bash** (`config/bash/.bashrc`): Minimal Void prompt with trimmed path, git branch, dirty flag (`*`), exit status color on `›`, `stty -ixon` so `Ctrl+S` works in `nvim`, and tab completion for `os`.
 - **Neovim 0.13** (`config/nvim/init.lua`, `config/nvim/lua/lsp.lua`): Stock zero-plugin setup with floating `fzf`/`rg` pickers (`Space Space`, `Space /`), floating terminal (`Ctrl+/`), `Ctrl+s` save, Wayland/X11 async clipboard (`wl-copy`/`xclip`), and native LSP (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`).
 - **Doom Emacs** (`config/doom/`): Native Wayland GUI `emacs-pgtk` with Void dark/light themes synced by `os-theme`, Eglot wired to Void LSP binaries, Org-mode + Org-babel, Magit, and `vterm`.
-- **Theme Switcher** (`bin/os-theme`): Run `os-theme toggle` to switch Void dark and Plan 9 light live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, and `bash`.
+- **Theme Switcher** (`os theme` / `bin/os-theme`): Run `os theme toggle` to switch Void dark and Plan 9 light live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4 (`config/gtk-3.0/`, `config/gtk-4.0/`, `gsettings`), and `bash`.
 - **Shell tools**:
   - `Ctrl+R`: Fuzzy command history search (`fzf`).
   - `Ctrl+T`: Fuzzy file search (`fzf` + `fd`).
@@ -90,25 +90,26 @@ One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsid
 
 All configs in `~/os/config/` are symlinked to `~/.config/` or `~`. When you edit a linked file, you edit the repository file directly.
 
-1. Run `./bootstrap.sh --links` only when you add a new config folder or home dotfile.
-2. Check symlinks, package/service drift, and git changes:
+1. Run `os apply links` (or `./bootstrap.sh --links`) only when you add a new config folder or home dotfile.
+2. Check live system status, symlinks, package/service drift, and git changes:
    ```sh
-   os-reconcile --status
+   os status
+   os reconcile --status
    ```
 3. Auto-fix links and commit changes (never commits `private/`):
    ```sh
-   os-reconcile --sync
+   os reconcile --sync
    ```
 4. Run a continuous reconciliation loop (every 5 minutes):
    ```sh
-   os-reconcile --watch 300
+   os reconcile --watch 300
    ```
 5. Open the interactive dependency map web app on `http://127.0.0.1:8080`:
    ```sh
-   os-map
+   os map
    ```
 
-See `MORNING_REVIEW.md` for the full edit-and-reload map and verification checklist.
+See `REVIEW.md` for the system change summary, edit-and-reload map, and verification checklist.
 
 ## Private Files
 

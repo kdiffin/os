@@ -90,15 +90,14 @@ Log in as `kdiffin`.
 - **Audio**: `pipewire` starts with Sway and spawns `wireplumber` and `pipewire-pulse`. ALSA routes through PipeWire automatically.
   - Check volume: `pamixer --get-volume-human`
   - Inspect nodes: `wpctl status`
-- **Bluetooth**: `bluetoothd` runs as a `runit` service. Pair and connect devices with `bluetoothctl`:
+- **Bluetooth**: `bluetoothd` runs as a `runit` service. Use `os bt` to manage Bluetooth from the CLI:
   ```sh
-  bluetoothctl
-  power on
-  agent on
-  scan on
-  pair <MAC>
-  trust <MAC>
-  connect <MAC>
+  os bt                # show service, rfkill, power, and connected devices
+  os bt on             # unblock rfkill and power on controller
+  os bt scan           # scan for 10s and list devices
+  os bt connect <MAC>  # connect to a paired device
+  os bt off            # power off and block rfkill
+  os bt ctl            # open interactive bluetoothctl for first-time pairing
   ```
 
 ## 7. Shell & Tools (`bash`)
@@ -109,14 +108,13 @@ Log in as `kdiffin`.
 - `ff` / `frg <text>`: Fuzzy find file or code (`rg`) and open in `nvim`
 - `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
-- `os-sway-apply`: Apply Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP
-- `os-emacs-apply`: Install `emacs-pgtk` and sync Doom Emacs
-- `os-reconcile --status` / `--sync` / `--watch`: Verify and sync dotfiles
-- `os-theme toggle` / `dark` / `light` / `status`: Switch Void dark and Plan 9 light themes live
-- `os-lock`: Lock screen with theme-aware Void lockscreen image
-- `os-power-apply`: Apply tuned `tlp`, `thermald`, and `zramen` power config
-- `os-login-apply`: Enable `greetd` + `tuigreet` boot login on VT7
-- `os-map`: Start the Go system dependency map on `http://127.0.0.1:8080`
+- `os help` / `os status`: Unified CLI help and live 1-screen system summary
+- `os bt [on|off|status|scan|devices|connect|disconnect|ctl]`: Control Bluetooth and `rfkill`
+- `os theme [toggle|dark|light|status]`: Switch Void dark and Plan 9 light themes live (including GTK 3/4 and `gsettings`)
+- `os lock`: Lock screen with theme-aware Void lockscreen image
+- `os reconcile [--status|--sync|--push|--watch]`: Verify and sync dotfiles
+- `os apply <sway|emacs|power|login|sys|links>`: Run an apply script or refresh dotfile symlinks
+- `os map`: Start the Go system dependency map on `http://127.0.0.1:8080`
 
 ## 8. Stock Neovim 0.13 & Native LSP
 
@@ -143,4 +141,4 @@ Launch GUI Doom Emacs from `Super + d` (`emacs`) or run `emacs &`. It syncs Void
 - `SPC h r r`: Reload Doom config
 - After editing `config/doom/init.el` or `packages.el`, run `~/.config/emacs/bin/doom sync` (or `os-emacs-apply`).
 
-See `MORNING_REVIEW.md` for the full config map and verification checklist.
+See `REVIEW.md` for the change summary, config edit/reload map, and verification checklist.

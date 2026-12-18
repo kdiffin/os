@@ -60,6 +60,28 @@ ln -sfn "config-${theme}" "$REPO_DIR/config/i3status/config"
 ln -sfn "dunstrc-${theme}" "$REPO_DIR/config/dunst/dunstrc"
 ln -sfn "theme-${theme}.conf" "$REPO_DIR/config/tmux/theme.conf"
 
+# Sync GTK 3/4 dark/light preference and xdg-desktop-portal color-scheme
+gtk_dark=1
+gsettings_scheme="prefer-dark"
+if [[ "$theme" == "light" ]]; then
+    gtk_dark=0
+    gsettings_scheme="prefer-light"
+fi
+for gtk_dir in gtk-3.0 gtk-4.0; do
+    ini="$REPO_DIR/config/$gtk_dir/settings.ini"
+    mkdir -p "$REPO_DIR/config/$gtk_dir"
+    if [[ -f "$ini" ]] && grep -q '^gtk-application-prefer-dark-theme=' "$ini"; then
+        sed -i "s/^gtk-application-prefer-dark-theme=.*/gtk-application-prefer-dark-theme=${gtk_dark}/" "$ini"
+    elif [[ -f "$ini" ]]; then
+        printf 'gtk-application-prefer-dark-theme=%s\n' "$gtk_dark" >> "$ini"
+    else
+        printf '[Settings]\ngtk-application-prefer-dark-theme=%s\n' "$gtk_dark" > "$ini"
+    fi
+done
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme "$gsettings_scheme" >/dev/null 2>&1 || true
+fi
+
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 # Auto-detect Wayland/Sway display and IPC socket (works from tmux, cron, or subshells)

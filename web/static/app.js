@@ -34,9 +34,9 @@ const NODES = [
   },
   {
     id: "bluetooth", layer: "init", name: "bluez (bluetoothd)", role: "bluetooth daemon",
-    desc: "BlueZ Bluetooth stack supervised by runit and controlled from the CLI with bluetoothctl.",
-    config: "~/os/runit/services.txt",
-    keys: ["bluetoothctl", "sv status bluetoothd"],
+    desc: "BlueZ Bluetooth stack supervised by runit and controlled from the CLI with os bt and bluetoothctl.",
+    config: "~/os/runit/services.txt & ~/os/bin/os",
+    keys: ["os bt", "os bt on", "os bt scan", "os bt off"],
     deps: ["runit", "dbus"],
     pkg: "bluez"
   },
@@ -100,9 +100,9 @@ const NODES = [
   // Layer 2: desktop utilities attached to sway
   {
     id: "ostheme", layer: "desktop", name: "os-theme", role: "Void dark / Plan 9 light",
-    desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Sway, i3, i3status, Ghostty, dunst, tmux, Neovim, Doom Emacs, and bash.",
-    config: "~/os/bin/os-theme & ~/os/config/theme/current",
-    keys: ["os-theme toggle", "os-theme dark", "os-theme light", "os-theme status"],
+    desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Sway, i3, i3status, Ghostty, dunst, tmux, Neovim, Doom Emacs, GTK 3/4, gsettings, and bash.",
+    config: "~/os/bin/os-theme, ~/os/config/theme/current & ~/os/config/gtk-{3,4}.0/",
+    keys: ["os theme toggle", "os theme dark", "os theme light", "os theme status"],
     deps: ["sway"]
   },
   {
@@ -272,6 +272,13 @@ const NODES = [
 
   // Layer 5: dotfiles & reconciliation
   {
+    id: "oscli", layer: "dotfiles", name: "os CLI", role: "unified command hub",
+    desc: "Unified CLI wrapper for status, Bluetooth (os bt), themes, screen lock, system map, reconcile, and apply targets with bash completion.",
+    config: "~/os/bin/os & ~/os/config/bash/.bashrc",
+    keys: ["os help", "os status", "os bt", "os theme toggle", "os apply links"],
+    deps: ["bash", "bluetooth", "ostheme", "reconcile", "osmap"]
+  },
+  {
     id: "bootstrap", layer: "dotfiles", name: "bootstrap.sh", role: "full os reproducer",
     desc: "Installs xbps packages, PipeWire/ALSA, /etc/ configs, runit services, Flatpak Obsidian, dotfile symlinks, and Doom Emacs in one command.",
     config: "~/os/bootstrap.sh",
@@ -323,13 +330,13 @@ const SERVICE_ROLES = {
   thermald: "Intel CPU thermal management daemon",
   zramen: "compressed RAM swap initialization",
   greetd: "minimal VT7 boot login manager (tuigreet -> os-sway-session)",
-  bluetoothd: "BlueZ Bluetooth daemon (bluetoothctl)"
+  bluetoothd: "BlueZ Bluetooth daemon (os bt / bluetoothctl)"
 };
 
 const SCRIPT_ROLES = {
+  os: "unified CLI dispatcher (status, bt, theme, lock, map, reconcile, apply)",
   obsidian: "launch Flatpak Obsidian with native Wayland flags on Sway",
   "os-emacs-apply": "install native Wayland emacs-pgtk + libvterm-devel and sync Doom Emacs",
-  "os-gestures-apply": "install legacy X11 Touchégg touchpad gestures (Xorg fallback)",
   "os-lock": "theme-aware swaylock (Wayland) / i3lock (X11) lockscreen wrapper",
   "os-login-apply": "install and enable greetd + tuigreet boot login on VT7",
   "os-map": "launch this Go system-map web app on 127.0.0.1:8080",
@@ -338,7 +345,7 @@ const SCRIPT_ROLES = {
   "os-sway-apply": "install Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and TLP",
   "os-sway-session": "Wayland session wrapper launched by greetd (dbus-run-session sway)",
   "os-sys-apply": "install systems/k8s/eBPF stack and verify docker",
-  "os-theme": "switch Void dark / Plan 9 light live across Sway, i3, Ghostty, dunst, tmux, Neovim, Doom Emacs, and bash"
+  "os-theme": "switch Void dark / Plan 9 light live across Sway, i3, Ghostty, dunst, tmux, Neovim, Doom Emacs, GTK 3/4, gsettings, and bash"
 };
 
 const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));

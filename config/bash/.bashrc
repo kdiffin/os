@@ -37,6 +37,40 @@ if [[ -r /usr/share/bash-completion/bash_completion ]]; then
     source /usr/share/bash-completion/bash_completion
 fi
 
+# Completion for the unified `os` CLI
+_os_complete() {
+    local cur prev
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+    if (( COMP_CWORD == 1 )); then
+        COMPREPLY=( $(compgen -W "status bt theme lock map reconcile apply help" -- "$cur") )
+        return
+    fi
+
+    case "${COMP_WORDS[1]}" in
+        bt)
+            if (( COMP_CWORD == 2 )); then
+                COMPREPLY=( $(compgen -W "status on off scan devices connect disconnect ctl tui help" -- "$cur") )
+            elif (( COMP_CWORD == 3 )) && [[ "$prev" == "connect" || "$prev" == "disconnect" ]]; then
+                local macs
+                macs="$(bluetoothctl devices 2>/dev/null | awk '{print $2}' || true)"
+                COMPREPLY=( $(compgen -W "$macs" -- "$cur") )
+            fi
+            ;;
+        theme)
+            (( COMP_CWORD == 2 )) && COMPREPLY=( $(compgen -W "dark light toggle status" -- "$cur") )
+            ;;
+        apply)
+            (( COMP_CWORD == 2 )) && COMPREPLY=( $(compgen -W "sway emacs power login sys links" -- "$cur") )
+            ;;
+        reconcile)
+            COMPREPLY=( $(compgen -W "--status --sync --push --watch --help" -- "$cur") )
+            ;;
+    esac
+}
+complete -F _os_complete os
+
 # Minimal Void PS1 & fzf theme (adapts live to ~/.config/theme/current)
 PROMPT_DIRTRIM=3
 _LAST_VOID_THEME=""

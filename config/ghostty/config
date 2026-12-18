@@ -3,8 +3,8 @@
 # Font (uses Ghostty's embedded JetBrains Mono + Nerd Font glyphs)
 font-size = 10
 
-# Window: single-instance for live config reload, no titlebar, no tabs, minimal frame for i3
-gtk-single-instance = true
+# Window: isolated process per window, no titlebar, no tabs, minimal frame for i3
+gtk-single-instance = false
 window-decoration = none
 gtk-titlebar = false
 gtk-tabs-location = hidden
@@ -25,6 +25,7 @@ cursor-style = block
 cursor-style-blink = false
 shell-integration-features = no-cursor
 
-# Clipboard keybinds
+# Clipboard and window keybinds
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
+keybind = ctrl+shift+q=close_window

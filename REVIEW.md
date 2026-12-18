@@ -12,6 +12,8 @@ Use this guide to review the Void Linux setup, inspect git history, edit configs
 - [6. Quick Verification Checklist](#6-quick-verification-checklist)
 - [7. Left for You (Manual Tasks)](#7-left-for-you-manual-tasks)
   - [Host Firewall (Recommended on Shared or Public Wi-Fi)](#host-firewall-recommended-on-shared-or-public-wi-fi)
+- [8. Roadmap (Future Ideas)](#8-roadmap-future-ideas)
+  - [Unified OS TUI (`os tui` / Settings)](#unified-os-tui-os-tui--settings)
 
 ## 1. Summary of Changes
 
@@ -126,4 +128,16 @@ Two clean options:
    - Add the firewall package to `packages/xbps.txt` and its `runit` service to `runit/services.txt` so `./bootstrap.sh` reproduces it.
 2. **Disable `sshd` if incoming SSH is not needed**:
    - Remove `/var/service/sshd` (`sudo rm /var/service/sshd`) and remove `sshd` from `runit/services.txt`.
+
+## 8. Roadmap (Future Ideas)
+
+### Unified OS TUI (`os tui` / Settings)
+
+Build one terminal UI to configure and inspect the whole OS from a single place:
+
+- **Live hardware controls**: Adjust display brightness (`brightnessctl`) and audio volume/mute (`pamixer` / `wpctl`) interactively.
+- **Desktop toggles**: Switch Void dark and Plan 9 light themes (`os theme toggle`) and toggle `gammastep` night light (`4000K`).
+- **Connectivity shortcuts**: Open Bluetooth controls (`os bt` / `bluetoothctl`) and Wi-Fi setup (`nmtui`) directly.
+- **System monitor launcher**: Spin up `btop` automatically for live CPU, memory, disk, and process inspection.
+- **System settings & config map**: Show an interactive map of where every OS config lives and open any config file directly in `nvim`.
 

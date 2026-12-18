@@ -3,10 +3,11 @@ set $mod Mod4
 
 font pango:monospace 10
 
-# Audio (pipewire) & notifications (dunst)
+# Audio (pipewire), notifications (dunst), and keyboard repeat (matches Omarchy)
 exec --no-startup-id pipewire
 exec --no-startup-id wireplumber
 exec --no-startup-id dunst
+exec_always --no-startup-id xset r rate 250 40
 
 # Terminal & window close (dmenu launcher is in theme.conf)
 bindsym $mod+Return exec ghostty

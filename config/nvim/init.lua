@@ -52,12 +52,17 @@ opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
 opt.cursorline = false
-opt.scrolloff = 6
+opt.scrolloff = 4
+opt.sidescrolloff = 8
+opt.smoothscroll = true
+opt.wrap = false
+opt.linebreak = true
+opt.splitkeep = "screen"
 opt.synmaxcol = 240
 opt.redrawtime = 1500
 opt.ttimeoutlen = 10
-opt.timeoutlen = 400
-opt.updatetime = 300
+opt.timeoutlen = 300
+opt.updatetime = 200
 opt.ignorecase = true
 opt.smartcase = true
 opt.incsearch = true
@@ -158,6 +163,14 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   end,
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
+  pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
+  callback = function()
+    vim.opt_local.wrap = true
+  end,
+})
+
 vim.api.nvim_create_autocmd("QuickFixCmdPost", {
   group = augroup,
   pattern = "[^l]*",
@@ -206,6 +219,12 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- Keymaps
 local map = vim.keymap.set
+
+-- Better up/down on wrapped lines (LazyVim behavior)
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
+map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 
 -- Window navigation
 map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })

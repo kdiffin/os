@@ -10,4 +10,4 @@ tlp
 thermald
 zramen
 greetd
-touchegg
+bluetoothd

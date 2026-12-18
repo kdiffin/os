@@ -3,5 +3,5 @@
 vt = 7
 
 [default_session]
-command = "tuigreet --time --remember --asterisks --greeting 'Void Linux' --theme 'border=white;text=white;prompt=white;time=darkgray;action=white;button=white;container=black;input=white' --cmd startx"
+command = "tuigreet --time --remember --asterisks --greeting 'Void Linux' --theme 'border=white;text=white;prompt=white;time=darkgray;action=white;button=white;container=black;input=white' --cmd /home/kdiffin/os/bin/os-sway-session"
 user = "_greeter"

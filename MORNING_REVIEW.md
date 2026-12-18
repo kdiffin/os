@@ -149,3 +149,21 @@ git -C ~/os show --stat HEAD
    os-map
    ```
    Open `http://127.0.0.1:8080` to verify packages, services, symlinks, and `/etc/` configs.
+
+## 9. Addendum: Sway (Wayland), Doom Emacs, PipeWire, Bluetooth & TLP Migration
+
+The desktop moved from Xorg/`i3` to native Wayland (`sway`) while keeping `i3`/Xorg files as a fallback:
+
+- **Sway on Wayland** (`config/sway/`, `bin/os-sway-session`): `greetd`/`tuigreet` launches `os-sway-session` (`dbus-run-session sway`) on VT7. Uses `wmenu-run` (`Super+d`), `swaylock` (`os-lock`, `Super+Shift+x`), `swayidle` auto-lock/DPMS, `grim` + `slurp` + `wl-copy` screenshots (`Super+Shift+s` / `Print`), `wl-clip-persist`, `gammastep` night light (`Super+Shift+n`), `xdg-desktop-portal-wlr` + `xdg-desktop-portal-gtk`, `noto-fonts-emoji`, and `libva-utils`.
+- **Doom Emacs (`emacs-pgtk`)** (`config/doom/`, `bin/os-emacs-apply`): Native Wayland GUI Emacs with Void dark/light themes synced by `os-theme`, Eglot wired to Void LSP servers, Org-babel, Magit, and `vterm`. `bootstrap.sh` clones and installs Doom Emacs automatically on fresh machines.
+- **PipeWire & Bluetooth**: PipeWire spawns `wireplumber` and `pipewire-pulse` via `/etc/pipewire/pipewire.conf.d/`, routes ALSA via `/etc/alsa/conf.d/`, and enables `bluetoothd` (`bluez`) in `runit`.
+- **Tuned Zero-Lag TLP & Cleanup**: `system/tlp/99-void-minimal.conf` enables `CPU_BOOST_ON_BAT=1` and `balance_performance` on battery; `os-sway-apply` and `bootstrap.sh` disable obsolete `touchegg` and empty `iptables`/`ip6tables` services. `bin/obsidian` passes Wayland flags automatically.
+
+### Single Apply Command (Existing System)
+
+Run one command and reboot to switch into Sway:
+
+```sh
+os-sway-apply && sudo reboot
+```
+

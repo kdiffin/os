@@ -266,6 +266,30 @@ func inspectSystemConfigs(repoDir string) []SystemConfigInfo {
 			Synced:    synced,
 		})
 	}
+
+	sysLinks := []struct {
+		name, src, dst string
+	}{
+		{"pipewire-pulse", "/usr/share/examples/pipewire/20-pipewire-pulse.conf", "/etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf"},
+		{"alsa-pipewire", "/usr/share/alsa/alsa.conf.d/99-pipewire-default.conf", "/etc/alsa/conf.d/99-pipewire-default.conf"},
+	}
+	for _, s := range sysLinks {
+		_, dstErr := os.Stat(s.dst)
+		installed := dstErr == nil
+		synced := installed && pointsTo(s.dst, s.src)
+		if !synced && installed {
+			srcData, srcErr := os.ReadFile(s.src)
+			dstData, err := os.ReadFile(s.dst)
+			synced = srcErr == nil && err == nil && bytes.Equal(srcData, dstData)
+		}
+		out = append(out, SystemConfigInfo{
+			Name:      s.name,
+			Source:    s.src,
+			Target:    s.dst,
+			Installed: installed,
+			Synced:    synced,
+		})
+	}
 	return out
 }
 

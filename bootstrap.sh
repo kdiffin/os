@@ -9,6 +9,7 @@ link_dotfiles() {
     echo "==> Linking configs into ~/.config..."
     mkdir -p "$HOME/.config"
     for dir in "$REPO_DIR/config"/*; do
+        [[ -d "$dir" ]] || continue
         name="$(basename "$dir")"
         [[ "$name" == "xinit" || "$name" == "bash" ]] && continue
         ln -sfn "$dir" "$HOME/.config/$name"
@@ -59,6 +60,26 @@ if [[ -f "$REPO_DIR/system/greetd/config.toml" ]]; then
     sudo install -Dm644 "$REPO_DIR/system/greetd/config.toml" /etc/greetd/config.toml
 fi
 
+echo "==> Configuring PipeWire (WirePlumber, PulseAudio, and ALSA)..."
+sudo mkdir -p /etc/pipewire/pipewire.conf.d /etc/alsa/conf.d
+if [[ -f /usr/share/examples/wireplumber/10-wireplumber.conf ]]; then
+    sudo ln -sf /usr/share/examples/wireplumber/10-wireplumber.conf /etc/pipewire/pipewire.conf.d/10-wireplumber.conf
+fi
+if [[ -f /usr/share/examples/pipewire/20-pipewire-pulse.conf ]]; then
+    sudo ln -sf /usr/share/examples/pipewire/20-pipewire-pulse.conf /etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf
+fi
+if [[ -f /usr/share/alsa/alsa.conf.d/50-pipewire.conf ]]; then
+    sudo ln -sf /usr/share/alsa/alsa.conf.d/50-pipewire.conf /etc/alsa/conf.d/50-pipewire.conf
+fi
+if [[ -f /usr/share/alsa/alsa.conf.d/99-pipewire-default.conf ]]; then
+    sudo ln -sf /usr/share/alsa/alsa.conf.d/99-pipewire-default.conf /etc/alsa/conf.d/99-pipewire-default.conf
+fi
+
+if [[ -e /var/service/touchegg ]]; then
+    echo "==> Disabling obsolete touchegg service..."
+    sudo rm -f /var/service/touchegg
+fi
+
 # Void's default iptables/finish flushes Docker's DOCKER-FORWARD chains every 1s
 # when /etc/iptables/iptables.rules does not exist.
 if [[ ! -f /etc/iptables/iptables.rules ]]; then
@@ -80,6 +101,25 @@ flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak --user install -y flathub md.obsidian.Obsidian
 
 link_dotfiles
+
+if command -v emacs >/dev/null 2>&1; then
+    EMACS_DIR="$HOME/.config/emacs"
+    if [[ ! -d "$EMACS_DIR/.git" ]]; then
+        echo "==> Cloning Doom Emacs into $EMACS_DIR..."
+        git clone --depth 1 https://github.com/doomemacs/doomemacs "$EMACS_DIR"
+    fi
+    if [[ -f "$EMACS_DIR/.gitmodules" && ! -d "$EMACS_DIR/sources/doom+/modules" ]]; then
+        echo "==> Initializing Doom Emacs submodules..."
+        git -C "$EMACS_DIR" submodule update --init --depth 1
+    fi
+    if [[ ! -d "$EMACS_DIR/.local/straight" ]]; then
+        echo "==> Installing Doom Emacs packages..."
+        "$EMACS_DIR/bin/doom" --force install --no-config --env
+    elif ! compgen -G "$EMACS_DIR/.local/etc/@/init.*.el" >/dev/null; then
+        echo "==> Syncing Doom Emacs..."
+        "$EMACS_DIR/bin/doom" --force sync -e
+    fi
+fi
 
 echo "==> Adding $USER to docker/video/audio/input groups..."
 sudo usermod -aG docker,video,audio,input "$USER"

@@ -23,8 +23,7 @@
       (cyan       "#2e6b6b")
       (diff-add   "#dce8df")
       (diff-chg   "#dde4eb")
-      (diff-del   "#ecdcdc")
-      (diff-txt   "#c8d6e4"))
+      (diff-del   "#ecdcdc"))
 
   (custom-theme-set-faces
    'void-light

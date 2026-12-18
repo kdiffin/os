@@ -55,23 +55,79 @@ printf '%s\n' "$theme" > "$THEME_FILE"
 
 ln -sfn "theme-${theme}.conf" "$REPO_DIR/config/ghostty/theme.conf"
 ln -sfn "theme-${theme}.conf" "$REPO_DIR/config/i3/theme.conf"
+ln -sfn "theme-${theme}.conf" "$REPO_DIR/config/sway/theme.conf"
 ln -sfn "config-${theme}" "$REPO_DIR/config/i3status/config"
 ln -sfn "dunstrc-${theme}" "$REPO_DIR/config/dunst/dunstrc"
 ln -sfn "theme-${theme}.conf" "$REPO_DIR/config/tmux/theme.conf"
 
-# Auto-detect X11 display and i3 socket (works from tmux, cron, or subshells)
-if [[ -z "${DISPLAY:-}" && -S /tmp/.X11-unix/X0 ]]; then
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# Auto-detect Wayland/Sway display and IPC socket (works from tmux, cron, or subshells)
+if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" ]] && pgrep -u "$(id -u)" -x sway >/dev/null 2>&1; then
+    shopt -s nullglob
+    for w in "$runtime_dir"/wayland-[0-9]*; do
+        [[ -S "$w" && -O "$w" ]] || continue
+        export WAYLAND_DISPLAY="$(basename "$w")"
+        break
+    done
+    shopt -u nullglob
+fi
+if [[ -n "${WAYLAND_DISPLAY:-}" && ! -S "${SWAYSOCK:-}" ]]; then
+    shopt -s nullglob
+    for s in "$runtime_dir"/sway-ipc."$(id -u)".*.sock; do
+        [[ -S "$s" && -O "$s" ]] || continue
+        export SWAYSOCK="$s"
+        break
+    done
+    shopt -u nullglob
+fi
+
+# Auto-detect X11 display and i3 socket when Wayland is not active
+if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" && -S /tmp/.X11-unix/X0 ]]; then
     export DISPLAY=":0"
 fi
-if [[ -n "${DISPLAY:-}" && ! -S "${I3SOCK:-}" ]] && command -v i3 >/dev/null 2>&1; then
+if [[ -z "${WAYLAND_DISPLAY:-}" && -n "${DISPLAY:-}" && ! -S "${I3SOCK:-}" ]] && command -v i3 >/dev/null 2>&1; then
     i3_sock="$(i3 --get-socketpath 2>/dev/null || true)"
     if [[ -n "$i3_sock" && -S "$i3_sock" ]]; then
         export I3SOCK="$i3_sock"
     fi
 fi
 
-# Live reload X11 wallpaper, i3 + i3status, and dunst when X is running
-if [[ -n "${DISPLAY:-}" ]]; then
+# Live reload Sway/Wayland or X11/i3 wallpaper, bar, and dunst
+if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    if [[ "$theme" == "light" ]]; then
+        bg_hex="#efefea"
+        wallpaper="$HOME/.config/wallpaper/void-light.png"
+    else
+        bg_hex="#242424"
+        wallpaper="$HOME/.config/wallpaper/void-gray.png"
+    fi
+
+    # Sway reload applies theme.conf (borders, bar, i3status, wmenu-run, and swaybg wallpaper)
+    sway_reloaded=false
+    if command -v swaymsg >/dev/null 2>&1; then
+        sway_args=(-q)
+        [[ -S "${SWAYSOCK:-}" ]] && sway_args=(-s "$SWAYSOCK" -q)
+        if swaymsg "${sway_args[@]}" reload >/dev/null 2>&1; then
+            sway_reloaded=true
+        fi
+    fi
+    if [[ "$sway_reloaded" == false ]] && command -v swaybg >/dev/null 2>&1 && [[ -f "$wallpaper" ]]; then
+        pkill -u "$(id -u)" -x swaybg >/dev/null 2>&1 || true
+        WAYLAND_DISPLAY="$WAYLAND_DISPLAY" nohup swaybg -m fill -c "$bg_hex" -i "$wallpaper" >/dev/null 2>&1 </dev/null &
+    fi
+
+    if command -v dunstctl >/dev/null 2>&1 && dunstctl reload "$HOME/.config/dunst/dunstrc" >/dev/null 2>&1; then
+        :
+    elif command -v dunst >/dev/null 2>&1; then
+        pkill -u "$(id -u)" -x dunst >/dev/null 2>&1 || true
+        WAYLAND_DISPLAY="$WAYLAND_DISPLAY" nohup dunst >/dev/null 2>&1 </dev/null &
+        sleep 0.1
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "Theme" "${theme} mode" >/dev/null 2>&1 || true
+    fi
+elif [[ -n "${DISPLAY:-}" ]]; then
     if [[ "$theme" == "light" ]]; then
         bg_hex="#efefea"
         wallpaper="$HOME/.config/wallpaper/void-light.png"
@@ -144,7 +200,7 @@ fi
 
 # Live reload Ghostty via GTK DBus GAction when single-instance is registered
 ghostty_reloaded=false
-if [[ -n "${DISPLAY:-}" ]] && command -v gdbus >/dev/null 2>&1; then
+if [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v gdbus >/dev/null 2>&1; then
     if gdbus call --session \
         --dest org.freedesktop.DBus \
         --object-path /org/freedesktop/DBus \

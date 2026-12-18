@@ -1,52 +1,90 @@
 # Void Linux OS
 
 This repository stores the configuration for a minimal Void Linux (glibc) system.
-It uses `runit`, `Xorg`, `i3`, `Ghostty`, and `bash`.
+It uses `runit`, `greetd`, `sway` (Wayland), `Ghostty`, `Neovim`, Doom `Emacs` (`emacs-pgtk`), and `bash`.
+Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
 
 ## Structure
 
-- `README.md`: System overview and dotfiles workflow.
-- `GUIDE.md`: Step-by-step Void Linux installation and shortcut reference.
-- `MORNING_REVIEW.md`: Overnight migration summary, diff commands, config map, and checklist.
+- `README.md`: System overview, keybindings, and dotfiles workflow.
+- `GUIDE.md`: Step-by-step Void Linux installation and usage reference.
+- `MORNING_REVIEW.md`: System setup log, config map, and verification checklist.
 - `AGENTS.md`: Rules and system facts for AI agents.
-- `bootstrap.sh`: Installs packages, copies `system/` configs to `/etc/`, enables services, and links configuration files.
-- `packages/xbps.txt`: List of Void Linux packages and LSP servers to install.
-- `runit/services.txt`: List of `runit` services to enable (`dbus`, `elogind`, `NetworkManager`, `chronyd`, `socklog-unix`, `nanoklogd`, `sshd`, `docker`, `tlp`, `thermald`, `zramen`, `greetd`).
+- `bootstrap.sh`: Installs packages, copies `system/` configs to `/etc/`, configures PipeWire and ALSA, enables `runit` services, installs Flatpak Obsidian, links dotfiles, and sets up Doom Emacs.
+- `packages/xbps.txt`: List of Void Linux packages, Wayland/Sway tools, audio/Bluetooth, VA-API, portals, emoji fonts, and LSP servers.
+- `runit/services.txt`: List of `runit` services to enable (`dbus`, `elogind`, `NetworkManager`, `chronyd`, `socklog-unix`, `nanoklogd`, `sshd`, `docker`, `tlp`, `thermald`, `zramen`, `greetd`, `bluetoothd`).
 - `runit/custom/`: Custom `runit` service scripts.
 - `system/`: System-level `/etc/` configuration files:
-  - `system/tlp/99-void-minimal.conf` -> `/etc/tlp.d/99-void-minimal.conf` (power profile)
-  - `system/greetd/config.toml` -> `/etc/greetd/config.toml` (VT7 `tuigreet` login -> `startx`)
-  - `system/xorg/30-touchpad.conf` -> `/etc/X11/xorg.conf.d/30-touchpad.conf` (`libinput` tap-to-click)
-- `config/`: Configuration files for `bash`, `dunst`, `ghostty`, `git`, `i3`, `i3status`, `nvim`, `theme`, `tmux`, `wallpaper`, and `xinit`.
+  - `system/tlp/99-void-minimal.conf` -> `/etc/tlp.d/99-void-minimal.conf` (zero-lag power profile: `CPU_BOOST_ON_BAT=1`, `balance_performance` on AC and battery)
+  - `system/greetd/config.toml` -> `/etc/greetd/config.toml` (VT7 `tuigreet` login -> `os-sway-session`)
+  - `system/xorg/30-touchpad.conf` -> `/etc/X11/xorg.conf.d/30-touchpad.conf` (`libinput` tap-to-click for Xorg fallback)
+- `config/`: Configuration files for `bash`, `doom`, `dunst`, `ghostty`, `git`, `i3`, `i3status`, `nvim`, `sway`, `theme`, `tmux`, `touchegg`, `wallpaper`, and `xinit`.
 - `bin/`: Personal shell scripts, added to `PATH` by `.bashrc`:
-  - `os-lock`: Theme-aware `i3lock` screen lock with Void dark/light images.
+  - `obsidian`: Launches Flatpak Obsidian with native Wayland flags on Sway.
+  - `os-emacs-apply`: Installs `emacs-pgtk` + `libvterm-devel`, clones/syncs Doom Emacs, and verifies Void themes.
+  - `os-gestures-apply`: Installs legacy X11 Touchégg touchpad gestures (Xorg fallback).
+  - `os-lock`: Theme-aware `swaylock` (Wayland) / `i3lock` (X11) screen lock with Void dark and light images.
   - `os-login-apply`: Installs and enables `greetd` + `tuigreet` boot login on VT7.
   - `os-map`: Launches the Go system dependency map web app on `http://127.0.0.1:8080`.
   - `os-power-apply`: Installs and activates `tlp`, `thermald`, and `zramen`.
   - `os-reconcile`: Checks symlinks, detects drift, and commits dotfiles safely.
-  - `os-theme`: Switches Void dark and Plan 9 light themes live across the desktop and shell.
+  - `os-sway-apply`: Installs and activates Sway/Wayland, PipeWire + WirePlumber + ALSA, Bluetooth (`bluez`), XDG portals, emoji fonts, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP.
+  - `os-sway-session`: Wayland session wrapper invoked by `greetd` (`dbus-run-session sway`).
+  - `os-sys-apply`: Installs Kubernetes, load-testing, RPC, and eBPF tools and verifies `docker`.
+  - `os-theme`: Switches Void dark and Plan 9 light themes live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, and `bash`.
 - `web/`: Go static web app that renders the system dependency map (`os-map`).
 - `private/`: Local folder for secrets, keys, and `rclone.conf`. Git ignores this folder.
 
 ## Setup on a Fresh Void Linux Install
 
+One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsidian, and Doom Emacs:
+
 1. Install `git` and `bash`:
    ```sh
    sudo xbps-install -Sy git bash
    ```
-2. Clone this repository:
+2. Clone this repository and run `bootstrap.sh`:
    ```sh
-   git clone https://github.com/kdiffin/os.git ~/os
+   git clone https://github.com/kdiffin/os.git ~/os && cd ~/os && ./bootstrap.sh
    ```
-3. Run the setup script:
-   ```sh
-   cd ~/os && ./bootstrap.sh
-   ```
-4. Log out and log in again to apply group changes.
-5. Start `i3`:
-   ```sh
-   startx
-   ```
+3. Reboot and log in via `tuigreet` on VT7 (starts Sway automatically via `os-sway-session`).
+
+## Sway Keybindings
+
+- `Super + Enter`: Open Ghostty terminal.
+- `Super + d`: Open `wmenu-run` launcher.
+- `Ctrl + Shift + b`: Open Chromium (Wayland native with touchpad navigation).
+- `Super + Shift + q`: Close focused window.
+- `Super + Shift + s` / `Print`: Copy selected area or full screen to clipboard (`grim` + `slurp` + `wl-copy`).
+- `Super + Shift + n`: Toggle `gammastep` night light (`4000K`).
+- `Super + Shift + x`: Lock screen (`os-lock` -> `swaylock`).
+- `Super + h/j/k/l` / `Super + Shift + h/j/k/l`: Focus or move windows.
+- `Super + b` / `Super + v` / `Super + e`: Split horizontal, vertical, or toggle split.
+- `Super + 1..9` / `Super + Shift + 1..9`: Switch or move window to workspace.
+- `Super + Shift + r` or `Super + Shift + c`: Reload Sway config and status bar.
+- `Super + Shift + e`: Exit Sway.
+- Media and brightness keys: Volume (`pamixer`) and backlight (`brightnessctl`), active even when locked.
+
+## Desktop, Audio, Bluetooth, and Power
+
+- **Wayland & Sway** (`config/sway/config`): Native `libinput` touchpad tap-to-click, fast keyboard repeat (`250ms` / `40Hz`), `swayidle` auto-lock (`5m`) and display off (`10m`), `wl-clip-persist` clipboard persistence, `xdg-desktop-portal-wlr` + `xdg-desktop-portal-gtk` screen sharing, `noto-fonts-emoji`, and Intel VA-API (`intel-media-driver` + `libva-utils`).
+- **Audio**: `pipewire` starts with Sway and spawns `wireplumber` and `pipewire-pulse` via `/etc/pipewire/pipewire.conf.d/`, with ALSA routed through `/etc/alsa/conf.d/`.
+- **Bluetooth**: `bluez` (`bluetoothd` runit service) managed with `bluetoothctl`.
+- **Power** (`system/tlp/99-void-minimal.conf`): Tuned for zero-lag coding on AC and battery (`CPU_BOOST_ON_BAT=1`, `CPU_ENERGY_PERF_POLICY_ON_BAT=balance_performance`, `thermald`, and `zramen`).
+
+## Terminal, Editors, and Shell Defaults
+
+- **Ghostty** (`config/ghostty/config`): Minimal Void dark (`#242424`) and Plan 9 light (`#efefea`) themes switched via `os-theme`, no titlebar, no tabs.
+- **Bash** (`config/bash/.bashrc`): Minimal Void prompt with trimmed path, git branch, dirty flag (`*`), exit status color on `›`, and `stty -ixon` so `Ctrl+S` works in `nvim`.
+- **Neovim 0.13** (`config/nvim/init.lua`, `config/nvim/lua/lsp.lua`): Stock zero-plugin setup with floating `fzf`/`rg` pickers (`Space Space`, `Space /`), floating terminal (`Ctrl+/`), `Ctrl+s` save, Wayland/X11 async clipboard (`wl-copy`/`xclip`), and native LSP (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`).
+- **Doom Emacs** (`config/doom/`): Native Wayland GUI `emacs-pgtk` with Void dark/light themes synced by `os-theme`, Eglot wired to Void LSP binaries, Org-mode + Org-babel, Magit, and `vterm`.
+- **Theme Switcher** (`bin/os-theme`): Run `os-theme toggle` to switch Void dark and Plan 9 light live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, and `bash`.
+- **Shell tools**:
+  - `Ctrl+R`: Fuzzy command history search (`fzf`).
+  - `Ctrl+T`: Fuzzy file search (`fzf` + `fd`).
+  - `Alt+C`: Fuzzy directory jump (`fzf`).
+  - `z <dir>` / `zi`: Smart directory jump (`zoxide`).
+  - `rg <pattern>`: Fast text search (`ripgrep`).
 
 ## Dotfiles Workflow
 
@@ -69,19 +107,6 @@ All configs in `~/os/config/` are symlinked to `~/.config/` or `~`. When you edi
    ```sh
    os-map
    ```
-
-## Terminal, Editor, and Shell Defaults
-
-- **Ghostty** (`config/ghostty/config`): Minimal Void dark (`#242424`) and Plan 9 light (`#efefea`) themes switched via `os-theme`, no titlebar, no tabs.
-- **Bash** (`config/bash/.bashrc`): Minimal Void prompt with trimmed path, git branch, dirty flag (`*`), exit status color on `›`, and `stty -ixon` so `Ctrl+S` works in `nvim`.
-- **Neovim 0.13** (`config/nvim/init.lua`, `config/nvim/lua/lsp.lua`): Stock zero-plugin setup with floating `fzf`/`rg` pickers (`Space Space`, `Space /`), floating terminal (`Ctrl+/`), `Ctrl+s` save, and native LSP (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`).
-- **Theme Switcher** (`bin/os-theme`): Run `os-theme toggle` to switch Void dark and Plan 9 light live across Ghostty, `i3`, `i3status`, `dunst`, `tmux`, Neovim, and `bash`.
-- **Shell tools**:
-  - `Ctrl+R`: Fuzzy command history search (`fzf`).
-  - `Ctrl+T`: Fuzzy file search (`fzf` + `fd`).
-  - `Alt+C`: Fuzzy directory jump (`fzf`).
-  - `z <dir>` / `zi`: Smart directory jump (`zoxide`).
-  - `rg <pattern>`: Fast text search (`ripgrep`).
 
 See `MORNING_REVIEW.md` for the full edit-and-reload map and verification checklist.
 

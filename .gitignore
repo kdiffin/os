@@ -7,3 +7,4 @@ private/
 .env.*
 rclone.conf
 nvim.log
+config/touchegg/.touchegg*.lock

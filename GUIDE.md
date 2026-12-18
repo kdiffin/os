@@ -7,7 +7,7 @@ Use this guide on your phone while you install Void Linux.
 Do not run `cfdisk`. Keep the current partition table.
 
 - `/dev/nvme0n1p1` (2 GB, `vfat`): Shared EFI. Mount at `/boot/efi`. **Do NOT format.**
-- `/dev/nvme0n1p2` (136.5 GB, `crypto_LUKS`): Old Omarchy install. **Format** as `ext4` (or `btrfs`) and mount at `/`.
+- `/dev/nvme0n1p2` (136.5 GB, `crypto_LUKS`): Linux root. **Format** as `ext4` (or `btrfs`) and mount at `/`.
 - `/dev/nvme0n1p3` (16 MB): Windows MSR. **Do not touch.**
 - `/dev/nvme0n1p4` (100 GB, `ntfs`): Windows. **Do not touch.**
 
@@ -24,7 +24,7 @@ Do not run `cfdisk`. Keep the current partition table.
    - `/dev/nvme0n1p2` -> `ext4`, mount `/`, Create filesystem: **Yes**.
 8. **Install** and reboot.
 
-## 3. First Boot Setup
+## 3. First Boot Setup (Full Reproducibility)
 
 Log in as `kdiffin`.
 
@@ -33,30 +33,26 @@ Log in as `kdiffin`.
    sudo xbps-install -Syu
    sudo xbps-install -Sy git bash
    ```
-2. Clone your OS repo:
+2. Clone the OS repo and run the single bootstrap script:
    ```sh
    git clone https://github.com/kdiffin/os.git ~/os
-   ```
-3. Run the bootstrap script:
-   ```sh
    cd ~/os && ./bootstrap.sh
    ```
-4. Log out and log in again (applies `docker`, `video`, `audio`, `input` groups).
-5. Connect to Wi-Fi (if needed):
+   `bootstrap.sh` installs all packages, configures PipeWire + ALSA, copies `/etc/` configs (`greetd`, `tlp`, Xorg touchpad), enables all `runit` services (including `greetd` and `bluetoothd`), installs Flatpak Obsidian, links dotfiles, clones and builds Doom Emacs, and adds your user to `docker`, `video`, `audio`, and `input`.
+3. Reboot:
    ```sh
-   nmtui
+   sudo reboot
    ```
-6. Start `i3`:
-   ```sh
-   startx
-   ```
+4. At the VT7 `tuigreet` prompt, enter your password. `greetd` runs `os-sway-session` (`dbus-run-session sway`) automatically.
+   - TTY1 to TTY6 stay available as rescue consoles (`Ctrl+Alt+F1..F6`).
+   - Connect to Wi-Fi (if needed) with `nmtui`.
+   - If you ever need Xorg + `i3` fallback from a TTY, run `startx`.
 
 ## 4. Restore Private Files & Backup
 
-1. Configure `rclone` or copy `rclone.conf` from Google Drive (`os-private/rclone.conf`) to `~/os/private/rclone.conf`, then link it:
+1. Copy `rclone.conf` from Google Drive (`os-private/rclone.conf`) to `~/os/private/rclone.conf`, then link it:
    ```sh
-   mkdir -p ~/.config/rclone
-   ln -sfn ~/os/private/rclone.conf ~/.config/rclone/rclone.conf
+   ./bootstrap.sh --links
    ```
 2. Restore your private folder:
    ```sh
@@ -69,24 +65,43 @@ Log in as `kdiffin`.
    rclone copy gdrive:pc-backup-2026-12-16/personal ~/personal
    ```
 
-## 5. `i3` Keybindings
+## 5. Sway (Wayland) Keybindings
 
 - `Super + Enter`: Open Ghostty terminal
-- `Super + d`: Open `dmenu` launcher
+- `Super + d`: Open `wmenu-run` launcher
+- `Ctrl + Shift + b`: Open Chromium (native Wayland)
 - `Super + Shift + q`: Close window
-- `Super + Shift + s` / `Print`: Screenshot selection / full screen to clipboard
-- `Super + Shift + x`: Lock screen (`os-lock` / `i3lock`)
+- `Super + Shift + s` / `Print`: Copy selected area / full screen to clipboard (`grim` + `slurp` + `wl-copy`)
+- `Super + Shift + n`: Toggle `gammastep` night light (`4000K`)
+- `Super + Shift + x`: Lock screen (`os-lock` -> `swaylock`)
 - `Super + h/j/k/l`: Move focus
 - `Super + Shift + h/j/k/l`: Move window
 - `Super + b` / `Super + v`: Split next window side by side / stacked
 - `Super + e`: Toggle split direction
 - `Super + 1..9`: Switch workspace
-- `Super + Shift + r`: Restart `i3` (reload bar/config)
-- `Super + Shift + e`: Exit `i3`
+- `Super + Shift + 1..9`: Move window to workspace
+- `Super + Shift + r` or `Super + Shift + c`: Reload Sway config and status bar
+- `Super + Shift + e`: Exit Sway
 - Media / brightness keys: Volume (`pamixer`) and backlight (`brightnessctl`)
-- Run Obsidian: `flatpak run md.obsidian.Obsidian`
+- Run Obsidian (Wayland native): `obsidian`
 
-## 6. Shell & Tools (`bash`)
+## 6. Audio (`PipeWire`) & Bluetooth (`bluez`)
+
+- **Audio**: `pipewire` starts with Sway and spawns `wireplumber` and `pipewire-pulse`. ALSA routes through PipeWire automatically.
+  - Check volume: `pamixer --get-volume-human`
+  - Inspect nodes: `wpctl status`
+- **Bluetooth**: `bluetoothd` runs as a `runit` service. Pair and connect devices with `bluetoothctl`:
+  ```sh
+  bluetoothctl
+  power on
+  agent on
+  scan on
+  pair <MAC>
+  trust <MAC>
+  connect <MAC>
+  ```
+
+## 7. Shell & Tools (`bash`)
 
 - `Ctrl + r`: Fuzzy history search (`fzf`)
 - `Ctrl + t`: Fuzzy file search with `bat` preview (`fzf` + `fd`)
@@ -94,14 +109,16 @@ Log in as `kdiffin`.
 - `ff` / `frg <text>`: Fuzzy find file or code (`rg`) and open in `nvim`
 - `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
+- `os-sway-apply`: Apply Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP
+- `os-emacs-apply`: Install `emacs-pgtk` and sync Doom Emacs
 - `os-reconcile --status` / `--sync` / `--watch`: Verify and sync dotfiles
 - `os-theme toggle` / `dark` / `light` / `status`: Switch Void dark and Plan 9 light themes live
 - `os-lock`: Lock screen with theme-aware Void lockscreen image
-- `os-power-apply`: Apply `tlp`, `thermald`, and `zramen` power config (`system/tlp/99-void-minimal.conf`)
-- `os-login-apply`: Enable `greetd` + `tuigreet` boot login on VT7 (`system/greetd/config.toml`)
+- `os-power-apply`: Apply tuned `tlp`, `thermald`, and `zramen` power config
+- `os-login-apply`: Enable `greetd` + `tuigreet` boot login on VT7
 - `os-map`: Start the Go system dependency map on `http://127.0.0.1:8080`
 
-## 7. Stock Neovim 0.13 & Native LSP
+## 8. Stock Neovim 0.13 & Native LSP
 
 Zero-plugin config (`config/nvim/init.lua` and `config/nvim/lua/lsp.lua`) using `xbps` LSP servers (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`):
 
@@ -109,7 +126,21 @@ Zero-plugin config (`config/nvim/init.lua` and `config/nvim/lua/lsp.lua`) using 
 - `Space /`: Live grep (`rg` + `fzf` + `bat`)
 - `Ctrl + /`: Toggle persistent floating terminal
 - `Ctrl + s`: Save buffer
+- `Space y` / `Space p`: Copy / paste with system clipboard (`wl-copy` on Wayland, `xclip` on X11)
 - `gd` / `gr` / `K`: Go to definition, references, hover docs
 - `Space ca` / `Space cr` / `Space cf`: Code action, rename, format (`gopls` formats Go on save)
+
+## 9. Doom Emacs Quick Start (`emacs-pgtk`)
+
+Launch GUI Doom Emacs from `Super + d` (`emacs`) or run `emacs &`. It syncs Void dark and Plan 9 light themes live with `os-theme`.
+
+- `SPC .`: Find file
+- `SPC /`: Search project (`ripgrep`)
+- `SPC b b`: Switch buffer
+- `SPC p p`: Switch project
+- `SPC g g`: Open Magit
+- `SPC o t` / `SPC o e`: Open `vterm` / `eshell`
+- `SPC h r r`: Reload Doom config
+- After editing `config/doom/init.el` or `packages.el`, run `~/.config/emacs/bin/doom sync` (or `os-emacs-apply`).
 
 See `MORNING_REVIEW.md` for the full config map and verification checklist.

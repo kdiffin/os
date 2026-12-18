@@ -2,10 +2,10 @@
 
 const LAYERS = [
   { id: "init",     num: "00", label: "init & daemons" },
-  { id: "display",  num: "01", label: "xorg & i3 wm" },
+  { id: "display",  num: "01", label: "wayland & sway" },
   { id: "desktop",  num: "02", label: "desktop tools" },
   { id: "terminal", num: "03", label: "terminal & shell" },
-  { id: "cli",      num: "04", label: "cli & dev tools" },
+  { id: "cli",      num: "04", label: "cli & editors" },
   { id: "dotfiles", num: "05", label: "dotfiles & sync" }
 ];
 
@@ -20,7 +20,7 @@ const NODES = [
   },
   {
     id: "dbus", layer: "init", name: "dbus + elogind", role: "session & seat bus",
-    desc: "System IPC message bus and login session manager required by PipeWire, NetworkManager, and desktop tools.",
+    desc: "System IPC message bus and login session manager required by Sway, PipeWire, Bluetooth, and NetworkManager.",
     config: "~/os/runit/services.txt",
     keys: ["sv status dbus elogind"],
     deps: ["runit"]
@@ -33,15 +33,24 @@ const NODES = [
     deps: ["runit", "dbus"]
   },
   {
-    id: "pipewire", layer: "init", name: "pipewire", role: "audio router",
-    desc: "Modern audio stack started by i3 alongside wireplumber session manager.",
-    config: "~/os/config/i3/config",
-    keys: ["pamixer -i 5", "pamixer -t"],
-    deps: ["dbus"]
+    id: "bluetooth", layer: "init", name: "bluez (bluetoothd)", role: "bluetooth daemon",
+    desc: "BlueZ Bluetooth stack supervised by runit and controlled from the CLI with bluetoothctl.",
+    config: "~/os/runit/services.txt",
+    keys: ["bluetoothctl", "sv status bluetoothd"],
+    deps: ["runit", "dbus"],
+    pkg: "bluez"
   },
   {
-    id: "power", layer: "init", name: "tlp + thermald + zramen", role: "power, thermal & zram",
-    desc: "Laptop power and thermal stack: TLP AC/BAT profile, Intel thermald daemon, and zramen compressed swap.",
+    id: "pipewire", layer: "init", name: "pipewire + wireplumber", role: "audio & alsa router",
+    desc: "Audio server started by Sway; spawns wireplumber and pipewire-pulse via /etc/pipewire/pipewire.conf.d/ with ALSA routed through /etc/alsa/conf.d/.",
+    config: "/etc/pipewire/pipewire.conf.d/ & /etc/alsa/conf.d/",
+    keys: ["wpctl status", "pamixer -i 5", "pamixer -t"],
+    deps: ["dbus"],
+    pkg: "pipewire"
+  },
+  {
+    id: "power", layer: "init", name: "tlp + thermald + zramen", role: "zero-lag power & zram",
+    desc: "Tuned laptop power stack: zero-lag TLP (CPU_BOOST_ON_BAT=1, balance_performance on AC and battery), Intel thermald, and zramen compressed swap.",
     config: "~/os/system/tlp/99-void-minimal.conf -> /etc/tlp.d/99-void-minimal.conf",
     keys: ["os-power-apply", "sudo tlp-stat -b", "swapon --show"],
     deps: ["runit"],
@@ -55,96 +64,101 @@ const NODES = [
     deps: ["runit"]
   },
 
-  // Layer 1: xorg & i3
+  // Layer 1: wayland & sway
   {
     id: "greetd", layer: "display", name: "greetd + tuigreet", role: "boot login (VT7)",
-    desc: "Minimal TUI boot login on VT7 (keeps TTY1-TTY6 as rescue consoles); launches startx on login.",
+    desc: "Minimal TUI boot login on VT7 (keeps TTY1-TTY6 as rescue consoles); launches os-sway-session on login.",
     config: "~/os/system/greetd/config.toml -> /etc/greetd/config.toml",
     keys: ["os-login-apply", "Ctrl+Alt+F7 (greeter)", "Ctrl+Alt+F1..F6 (TTY)"],
     deps: ["runit", "dbus"],
     pkg: "greetd"
   },
   {
-    id: "xinit", layer: "display", name: "xinit / .xinitrc", role: "x11 session entry",
-    desc: "Launched by greetd/startx; sets DPMS timers (xset), #242424 solid bg, Void wallpaper via feh, and execs i3.",
-    config: "~/os/config/xinit/.xinitrc -> ~/.xinitrc",
-    keys: ["startx", "xset q (DPMS status)"],
+    id: "swaysession", layer: "display", name: "os-sway-session", role: "wayland session entry",
+    desc: "Exports Wayland environment variables (XDG_CURRENT_DESKTOP=sway, Ozone, SDL, Mozilla) and runs dbus-run-session sway.",
+    config: "~/os/bin/os-sway-session",
+    keys: ["os-sway-session"],
     deps: ["greetd", "dbus"]
   },
   {
-    id: "xorg", layer: "display", name: "xorg-minimal", role: "x11 display server",
-    desc: "Minimal X11 display server with xrandr, xset/DPMS, feh wallpaper, and libinput input config.",
-    config: "~/os/config/xinit/.xinitrc",
-    keys: ["xrandr", "xset dpms 300 600 900"],
-    deps: ["xinit"]
+    id: "sway", layer: "display", name: "sway (wayland)", role: "tiling compositor",
+    desc: "Native Wayland tiling compositor with 1px borders, libinput touchpad tap-to-click, swaybg wallpaper, XWayland, XDG portals, and theme.conf switched by os-theme.",
+    config: "~/os/config/sway/config -> ~/.config/sway/config",
+    keys: ["Super+Return ghostty", "Super+d wmenu-run", "Ctrl+Shift+b chromium", "Super+Shift+r reload"],
+    deps: ["swaysession", "pipewire"],
+    pkg: "sway"
   },
   {
-    id: "touchpad", layer: "display", name: "30-touchpad.conf", role: "libinput tap-to-click",
-    desc: "Xorg libinput InputClass drop-in enabling touchpad tap-to-click and lrm button mapping.",
-    config: "~/os/system/xorg/30-touchpad.conf -> /etc/X11/xorg.conf.d/30-touchpad.conf",
-    keys: ["./bootstrap.sh", "grep -i touchpad /var/log/Xorg.0.log"],
-    deps: ["xorg"]
-  },
-  {
-    id: "i3", layer: "display", name: "i3", role: "tiling window mgr",
-    desc: "Keyboard-driven tiling WM with 1px borders, Super (Mod4) bindings, and theme.conf switched by os-theme.",
-    config: "~/os/config/i3/config -> ~/.config/i3/config",
-    keys: ["Super+Return terminal", "Super+d dmenu", "Super+Shift+x os-lock", "Super+Shift+r restart"],
-    deps: ["xorg", "pipewire"]
+    id: "i3fallback", layer: "display", name: "xorg + i3 (fallback)", role: "x11 fallback session",
+    desc: "Minimal Xorg and i3 configs retained as a rescue fallback via startx, .xinitrc, and 30-touchpad.conf.",
+    config: "~/os/config/i3/config & ~/os/config/xinit/.xinitrc",
+    keys: ["startx", "xrandr"],
+    deps: ["dbus"],
+    pkg: "i3"
   },
 
-  // Layer 2: desktop utilities attached to i3
+  // Layer 2: desktop utilities attached to sway
   {
     id: "ostheme", layer: "desktop", name: "os-theme", role: "Void dark / Plan 9 light",
-    desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Ghostty, i3, i3status, dunst, tmux, Neovim, and bash.",
+    desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Sway, i3, i3status, Ghostty, dunst, tmux, Neovim, Doom Emacs, and bash.",
     config: "~/os/bin/os-theme & ~/os/config/theme/current",
     keys: ["os-theme toggle", "os-theme dark", "os-theme light", "os-theme status"],
-    deps: ["i3"]
+    deps: ["sway"]
   },
   {
-    id: "dmenu", layer: "desktop", name: "dmenu", role: "app launcher",
-    desc: "Minimal command launcher configured in i3/theme.conf (Void dark or Plan 9 light).",
-    config: "~/os/config/i3/theme.conf",
+    id: "wmenu", layer: "desktop", name: "wmenu-run", role: "wayland launcher",
+    desc: "Minimal Wayland command launcher styled in sway/theme.conf (Void dark or Plan 9 light).",
+    config: "~/os/config/sway/theme.conf",
     keys: ["Super+d"],
-    deps: ["i3", "ostheme"]
+    deps: ["sway", "ostheme"],
+    pkg: "wmenu"
   },
   {
     id: "i3status", layer: "desktop", name: "i3status", role: "bottom status bar",
     desc: "Minimal bottom bar showing Wi-Fi, volume, battery, memory, and clock (dark/light via os-theme).",
     config: "~/os/config/i3status/config -> ~/.config/i3status/config",
     keys: ["Super+Shift+r (reload bar)"],
-    deps: ["i3", "networkmanager", "pipewire", "ostheme"]
+    deps: ["sway", "networkmanager", "pipewire", "ostheme"],
+    pkg: "i3status"
   },
   {
     id: "dunst", layer: "desktop", name: "dunst", role: "notifications",
     desc: "Sharp-cornered notification daemon for notify-send alerts (reloaded live by os-theme).",
     config: "~/os/config/dunst/dunstrc -> ~/.config/dunst/dunstrc",
     keys: ["notify-send 'Title' 'Body'"],
-    deps: ["i3", "dbus", "ostheme"],
+    deps: ["sway", "dbus", "ostheme"],
     pkg: "dunst"
   },
   {
-    id: "oslock", layer: "desktop", name: "os-lock (i3lock)", role: "Void lockscreen",
-    desc: "Theme-aware i3lock wrapper using dedicated Void dark (#1c1c1c) or Plan 9 light (#e6e6e0) lock images.",
-    config: "~/os/bin/os-lock & ~/os/config/wallpaper/lock-*.png",
+    id: "oslock", layer: "desktop", name: "swaylock + swayidle", role: "lock & idle power",
+    desc: "Theme-aware os-lock wrapper using swaylock (Wayland) or i3lock (X11) with Void dark/light images, plus swayidle auto-lock (5m), display off (10m), and before-sleep lock.",
+    config: "~/os/bin/os-lock & ~/os/config/sway/config",
     keys: ["Super+Shift+x", "os-lock"],
-    deps: ["i3", "ostheme"],
-    pkg: "i3lock"
+    deps: ["sway", "ostheme"],
+    pkg: "swaylock"
   },
   {
-    id: "maim", layer: "desktop", name: "maim + xclip", role: "screenshots",
-    desc: "Captures screen or drag-selection directly into X11 clipboard.",
-    config: "~/os/config/i3/config",
-    keys: ["Super+Shift+s (select)", "Print (full screen)"],
-    deps: ["i3", "dunst"],
-    pkg: "maim"
+    id: "screenshots", layer: "desktop", name: "grim + slurp + wl-clip", role: "screenshots & clipboard",
+    desc: "Captures Wayland selection or full screen into wl-clipboard with wl-clip-persist keeping clipboard data alive after app exit.",
+    config: "~/os/config/sway/config",
+    keys: ["Super+Shift+s (select)", "Print (full screen)", "wl-copy / wl-paste"],
+    deps: ["sway", "dunst"],
+    pkg: "grim"
+  },
+  {
+    id: "gammastep", layer: "desktop", name: "gammastep", role: "wayland night light",
+    desc: "On-demand 4000K Wayland color temperature toggle with dunst status notification.",
+    config: "~/os/config/sway/config",
+    keys: ["Super+Shift+n (toggle 4000K)"],
+    deps: ["sway", "dunst"],
+    pkg: "gammastep"
   },
   {
     id: "hwkeys", layer: "desktop", name: "pamixer + brightnessctl", role: "audio & backlight",
-    desc: "Laptop volume and intel_backlight brightness key handlers.",
-    config: "~/os/config/i3/config",
+    desc: "Laptop volume and intel_backlight brightness key handlers (active even while locked).",
+    config: "~/os/config/sway/config",
     keys: ["XF86Audio*", "XF86MonBrightness*"],
-    deps: ["i3", "pipewire"],
+    deps: ["sway", "pipewire"],
     pkg: "brightnessctl"
   },
 
@@ -154,7 +168,7 @@ const NODES = [
     desc: "Minimal GPU terminal with Void dark / Plan 9 light theme.conf, no titlebar, and live reload via os-theme.",
     config: "~/os/config/ghostty/config -> ~/.config/ghostty/config",
     keys: ["Super+Return", "Ctrl+Shift+, (reload)"],
-    deps: ["i3", "ostheme"],
+    deps: ["sway", "ostheme"],
     pkg: "ghostty"
   },
   {
@@ -174,7 +188,7 @@ const NODES = [
     pkg: "bash-completion"
   },
 
-  // Layer 4: CLI & dev tools
+  // Layer 4: CLI & editors
   {
     id: "fzf", layer: "cli", name: "fzf + fd + bat", role: "fuzzy search & preview",
     desc: "Fuzzy history/file/cd finder backed by fd with Void-themed bat syntax previews.",
@@ -193,7 +207,7 @@ const NODES = [
   },
   {
     id: "rg", layer: "cli", name: "ripgrep (rg)", role: "fast text search",
-    desc: "Fast recursive code search wired into frg and Neovim live grep.",
+    desc: "Fast recursive code search wired into frg, Neovim live grep, and Doom Emacs project search.",
     config: "~/os/config/bash/.bashrc",
     keys: ["rg <pattern>", "frg <pattern>"],
     deps: ["bash", "fzf"],
@@ -201,19 +215,27 @@ const NODES = [
   },
   {
     id: "lsp", layer: "cli", name: "native LSP servers", role: "xbps language servers",
-    desc: "Void xbps LSP binaries auto-enabled in Neovim 0.13: gopls, clangd (clang-tools-extra), pyright, yaml-language-server, markdown-oxide, bash-language-server, lua-language-server.",
-    config: "~/os/config/nvim/lua/lsp.lua & ~/os/packages/xbps.txt",
+    desc: "Void xbps LSP binaries shared by Neovim 0.13 and Doom Emacs Eglot: gopls, clangd, pyright, yaml-language-server, markdown-oxide, bash-language-server, lua-language-server.",
+    config: "~/os/config/nvim/lua/lsp.lua & ~/os/config/doom/config.el",
     keys: ["gopls (Go + fmt on save)", "clangd (C/C++)", "pyright (Python)", "yamlls / markdown-oxide / bashls / lua_ls"],
     deps: ["bash"],
     pkg: "gopls"
   },
   {
     id: "nvim", layer: "cli", name: "neovim 0.13", role: "stock zero-plugin editor",
-    desc: "Stock zero-plugin Neovim 0.13 with native LSP, floating fzf/rg pickers, toggle terminal, Ctrl+S save, and Void dark/light themes.",
+    desc: "Stock zero-plugin Neovim 0.13 with native LSP, floating fzf/rg pickers, toggle terminal, Ctrl+S save, Wayland/X11 clipboard, and Void dark/light themes.",
     config: "~/os/config/nvim/init.lua & lua/lsp.lua -> ~/.config/nvim/",
     keys: ["Space Space (files)", "Space / (grep)", "Ctrl+/ (term)", "Ctrl+s (save)", "gd / K / Space ca / Space cr"],
     deps: ["bash", "rg", "fzf", "lsp", "ostheme"],
     pkg: "neovim"
+  },
+  {
+    id: "emacs", layer: "cli", name: "doom emacs (pgtk)", role: "native wayland gui editor",
+    desc: "Native Wayland GUI Doom Emacs (emacs-pgtk) with Void dark/light themes synced by os-theme, Eglot LSP, Org-babel, Magit, and vterm.",
+    config: "~/os/config/doom/ -> ~/.config/doom/ & ~/.config/emacs/",
+    keys: ["os-emacs-apply", "SPC . (files)", "SPC / (rg)", "SPC g g (magit)", "SPC o t (vterm)"],
+    deps: ["sway", "rg", "lsp", "ostheme"],
+    pkg: "emacs-pgtk"
   },
   {
     id: "git", layer: "cli", name: "git + lazygit", role: "version control",
@@ -241,20 +263,27 @@ const NODES = [
   },
   {
     id: "obsidian", layer: "cli", name: "obsidian (flatpak)", role: "notes vault",
-    desc: "User-scoped Flatpak install from Flathub.",
-    config: "flatpak --user (md.obsidian.Obsidian)",
-    keys: ["flatpak run md.obsidian.Obsidian"],
-    deps: ["i3", "dbus"],
+    desc: "User-scoped Flatpak install launched via ~/os/bin/obsidian with native Wayland Ozone flags on Sway.",
+    config: "~/os/bin/obsidian (md.obsidian.Obsidian)",
+    keys: ["obsidian"],
+    deps: ["sway", "dbus"],
     pkg: "flatpak"
   },
 
   // Layer 5: dotfiles & reconciliation
   {
-    id: "bootstrap", layer: "dotfiles", name: "bootstrap.sh", role: "installer & linker",
-    desc: "Installs xbps packages, copies system/ configs to /etc/, enables runit services, installs Flatpak Obsidian, and symlinks ~/os/config/*.",
+    id: "bootstrap", layer: "dotfiles", name: "bootstrap.sh", role: "full os reproducer",
+    desc: "Installs xbps packages, PipeWire/ALSA, /etc/ configs, runit services, Flatpak Obsidian, dotfile symlinks, and Doom Emacs in one command.",
     config: "~/os/bootstrap.sh",
     keys: ["./bootstrap.sh", "./bootstrap.sh --links"],
     deps: ["git", "runit"]
+  },
+  {
+    id: "osswayapply", layer: "dotfiles", name: "os-sway-apply", role: "sway migration script",
+    desc: "Installs Sway/Wayland, PipeWire+ALSA, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and tuned TLP on an existing install.",
+    config: "~/os/bin/os-sway-apply",
+    keys: ["os-sway-apply", "sudo reboot"],
+    deps: ["bootstrap", "bash"]
   },
   {
     id: "reconcile", layer: "dotfiles", name: "os-reconcile", role: "drift & sync loop",
@@ -282,7 +311,7 @@ const NODES = [
 ];
 
 const SERVICE_ROLES = {
-  dbus: "IPC message bus for desktop & PipeWire",
+  dbus: "IPC message bus for Sway, PipeWire, and Bluetooth",
   elogind: "seat & login session management",
   NetworkManager: "Wi-Fi and ethernet management",
   chronyd: "NTP system clock synchronization",
@@ -290,20 +319,26 @@ const SERVICE_ROLES = {
   nanoklogd: "kernel log reader",
   sshd: "OpenSSH server",
   docker: "container runtime daemon",
-  tlp: "laptop AC/battery power profile daemon",
+  tlp: "tuned zero-lag laptop AC/battery power daemon",
   thermald: "Intel CPU thermal management daemon",
   zramen: "compressed RAM swap initialization",
-  greetd: "minimal VT7 boot login manager (tuigreet -> startx)"
+  greetd: "minimal VT7 boot login manager (tuigreet -> os-sway-session)",
+  bluetoothd: "BlueZ Bluetooth daemon (bluetoothctl)"
 };
 
 const SCRIPT_ROLES = {
-  "os-lock": "theme-aware i3lock wrapper with Void dark/light lockscreen images",
+  obsidian: "launch Flatpak Obsidian with native Wayland flags on Sway",
+  "os-emacs-apply": "install native Wayland emacs-pgtk + libvterm-devel and sync Doom Emacs",
+  "os-gestures-apply": "install legacy X11 Touchégg touchpad gestures (Xorg fallback)",
+  "os-lock": "theme-aware swaylock (Wayland) / i3lock (X11) lockscreen wrapper",
   "os-login-apply": "install and enable greetd + tuigreet boot login on VT7",
   "os-map": "launch this Go system-map web app on 127.0.0.1:8080",
-  "os-power-apply": "install and activate TLP, thermald, and zramen power stack",
+  "os-power-apply": "install and activate tuned TLP, thermald, and zramen power stack",
   "os-reconcile": "verify symlinks, detect drift, and sync dotfiles to git",
+  "os-sway-apply": "install Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and TLP",
+  "os-sway-session": "Wayland session wrapper launched by greetd (dbus-run-session sway)",
   "os-sys-apply": "install systems/k8s/eBPF stack and verify docker",
-  "os-theme": "switch Void dark / Plan 9 light theme live across desktop and shell"
+  "os-theme": "switch Void dark / Plan 9 light live across Sway, i3, Ghostty, dunst, tmux, Neovim, Doom Emacs, and bash"
 };
 
 const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
@@ -349,8 +384,8 @@ async function init() {
     }
   });
 
-  // Default highlight i3 so the user immediately sees edges working
-  selectNode("i3");
+  // Default highlight sway so the user immediately sees edges working
+  selectNode("sway");
 }
 
 function toggleTheme() {

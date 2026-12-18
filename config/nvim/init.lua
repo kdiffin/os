@@ -114,19 +114,62 @@ end
 
 vim.cmd.colorscheme(read_theme() == "light" and "void-light" or "void")
 
--- Non-blocking X11 clipboard sync on yank only (keeps dd/x/c/p pure in-memory)
-local has_xclip = nil
+-- Explicit clipboard provider (wl-copy/wl-paste on Wayland, xclip on X11)
+-- opt.clipboard stays "" so dd/x/c/p remain pure in-memory with zero lag.
+if vim.env.WAYLAND_DISPLAY and vim.env.WAYLAND_DISPLAY ~= "" then
+  if vim.fn.executable("wl-copy") == 1 and vim.fn.executable("wl-paste") == 1 then
+    vim.g.clipboard = {
+      name = "wl-clipboard",
+      copy = {
+        ["+"] = { "wl-copy", "--type", "text/plain" },
+        ["*"] = { "wl-copy", "--primary", "--type", "text/plain" },
+      },
+      paste = {
+        ["+"] = { "wl-paste", "--no-newline" },
+        ["*"] = { "wl-paste", "--no-newline", "--primary" },
+      },
+      cache_enabled = 0,
+    }
+  end
+elseif vim.env.DISPLAY and vim.env.DISPLAY ~= "" then
+  if vim.fn.executable("xclip") == 1 then
+    vim.g.clipboard = {
+      name = "xclip",
+      copy = {
+        ["+"] = { "xclip", "-quiet", "-i", "-selection", "clipboard" },
+        ["*"] = { "xclip", "-quiet", "-i", "-selection", "primary" },
+      },
+      paste = {
+        ["+"] = { "xclip", "-o", "-selection", "clipboard" },
+        ["*"] = { "xclip", "-o", "-selection", "primary" },
+      },
+      cache_enabled = 0,
+    }
+  end
+end
+
+-- Non-blocking Wayland/X11 clipboard sync on yank only (keeps dd/x/c/p pure in-memory)
+local clip_cmd = nil -- false when unavailable, command table when resolved
 local clip_timer = nil
 local clip_job = nil
 
-local function copy_to_xclip_async(text)
-  if not vim.env.DISPLAY or vim.env.DISPLAY == "" then
-    return
+local function resolve_clip_cmd()
+  if clip_cmd ~= nil then
+    return clip_cmd or nil
   end
-  if has_xclip == nil then
-    has_xclip = vim.fn.executable("xclip") == 1
+  if vim.env.WAYLAND_DISPLAY and vim.env.WAYLAND_DISPLAY ~= "" and vim.fn.executable("wl-copy") == 1 then
+    clip_cmd = { "wl-copy", "--type", "text/plain" }
+  elseif vim.env.DISPLAY and vim.env.DISPLAY ~= "" and vim.fn.executable("xclip") == 1 then
+    clip_cmd = { "xclip", "-quiet", "-i", "-selection", "clipboard" }
+  else
+    clip_cmd = false
   end
-  if not has_xclip then
+  return clip_cmd or nil
+end
+
+local function copy_to_clipboard_async(text)
+  local cmd = resolve_clip_cmd()
+  if not cmd then
     return
   end
   if not clip_timer then
@@ -143,7 +186,7 @@ local function copy_to_xclip_async(text)
     if clip_job and clip_job > 0 then
       pcall(vim.fn.jobstop, clip_job)
     end
-    local j = vim.fn.jobstart({ "xclip", "-quiet", "-i", "-selection", "clipboard" }, {
+    local j = vim.fn.jobstart(cmd, {
       detach = true,
       cwd = "/",
     })
@@ -191,7 +234,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
       if ev.regtype == "V" then
         text = text .. "\n"
       end
-      copy_to_xclip_async(text)
+      copy_to_clipboard_async(text)
     end
   end,
 })

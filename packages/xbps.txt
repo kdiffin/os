@@ -21,6 +21,8 @@ chrony
 socklog-void
 pipewire
 wireplumber
+alsa-pipewire
+bluez
 
 # Networking (use-forever CLI)
 iproute2
@@ -77,7 +79,23 @@ lua-language-server
 greetd
 tuigreet
 
-# Xorg & i3 (minimal)
+# Wayland & Sway (minimal)
+sway
+swaybg
+swaylock
+swayidle
+grim
+slurp
+wl-clipboard
+wl-clip-persist
+wmenu
+gammastep
+xorg-server-xwayland
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+
+# Xorg & i3 (minimal fallback) & shared desktop tools
 xorg-minimal
 xinit
 xset
@@ -94,17 +112,17 @@ maim
 feh
 pamixer
 brightnessctl
-touchegg
 flatpak
 font-misc-misc
 dejavu-fonts-ttf
 noto-fonts-ttf
+noto-fonts-emoji
 
 # CLI-first & agent-first core
 ghostty
 tmux
 neovim
-emacs-gtk3
+emacs-pgtk
 libvterm-devel
 lazygit
 bash-completion
@@ -125,6 +143,7 @@ powertop
 mesa-dri
 mesa-vulkan-intel
 intel-media-driver
+libva-utils
 
 # Systems & distributed testing
 kubectl

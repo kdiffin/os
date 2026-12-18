@@ -6,9 +6,11 @@ Read this file before you change the system.
 
 - Operating system: Void Linux (glibc).
 - Shell: `bash`.
-- Window manager: `i3` on `Xorg` with a `#242424` gray Void Linux wallpaper (`config/wallpaper/void-gray.png`).
+- Window manager: `sway` on Wayland with a `#242424` gray Void Linux wallpaper (`config/wallpaper/void-gray.png`). Fallback `i3`/Xorg configs stay in `config/i3` and `config/xinit`.
 - Terminal: `ghostty` with `tmux`.
-- Editor: `neovim`.
+- Editors: `neovim` and GUI Doom `emacs` (`emacs-pgtk`).
+- Audio: `pipewire` with `wireplumber` and `alsa-pipewire`.
+- Bluetooth: `bluez` (`bluetoothd` runit service).
 - Package manager: `xbps`.
   - Update system: `sudo xbps-install -Su`
   - Install package: `sudo xbps-install -S <name>`

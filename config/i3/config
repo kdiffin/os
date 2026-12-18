@@ -9,8 +9,9 @@ exec --no-startup-id wireplumber
 exec --no-startup-id dunst
 exec_always --no-startup-id xset r rate 250 40
 
-# Terminal & window close (dmenu launcher is in theme.conf)
+# Terminal, browser & window close (dmenu launcher is in theme.conf)
 bindsym $mod+Return exec ghostty
+bindsym Control+Shift+b exec --no-startup-id chromium
 bindsym $mod+Shift+q kill
 
 # Screenshots (maim + xclip) & lock screen (os-lock)

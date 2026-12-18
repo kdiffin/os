@@ -23,10 +23,10 @@ exec pipewire
 exec dunst
 exec sh -c 'if command -v wl-clip-persist >/dev/null 2>&1; then exec wl-clip-persist --clipboard regular; elif command -v cliphist >/dev/null 2>&1; then exec wl-paste --watch cliphist store; fi'
 exec swayidle -w \
-    timeout 300 '$HOME/os/bin/os-lock' \
+    timeout 300 '$HOME/os/bin/os lock' \
     timeout 600 'swaymsg "output * power off"' \
          resume 'swaymsg "output * power on"' \
-    before-sleep '$HOME/os/bin/os-lock'
+    before-sleep '$HOME/os/bin/os lock'
 
 # Drag floating windows with Super+left-click, resize with Super+right-click
 floating_modifier $mod normal
@@ -36,10 +36,10 @@ bindsym $mod+Return exec ghostty
 bindsym Control+Shift+b exec chromium --ozone-platform-hint=auto --enable-features=TouchpadOverscrollHistoryNavigation,WaylandWindowDecorations
 bindsym $mod+Shift+q kill
 
-# Screenshots (grim + slurp + wl-copy), lock screen (os-lock) & night light (gammastep)
+# Screenshots (grim + slurp + wl-copy), lock screen (os lock) & night light (gammastep)
 bindsym $mod+Shift+s exec sh -c 'geom=$(slurp) && grim -g "$geom" - | wl-copy -t image/png && notify-send "Screenshot" "Selection copied to clipboard"'
 bindsym Print exec sh -c 'grim - | wl-copy -t image/png && notify-send "Screenshot" "Screen copied to clipboard"'
-bindsym $mod+Shift+x exec $HOME/os/bin/os-lock
+bindsym $mod+Shift+x exec $HOME/os/bin/os lock
 bindsym $mod+Shift+n exec sh -c 'if pkill -x gammastep; then notify-send "Night Light" "Off"; else nohup gammastep -m wayland -l 0:0 -t 4000:4000 >/dev/null 2>&1 & notify-send "Night Light" "On (4000K)"; fi'
 
 # Media & brightness keys
@@ -111,5 +111,5 @@ default_border pixel 1
 default_floating_border pixel 1
 hide_edge_borders smart
 
-# Theme (wallpaper, wmenu-run, window colors, bar; switched via os-theme)
+# Theme (wallpaper, wmenu-run, window colors, bar; switched via os theme)
 include ~/.config/sway/theme.conf

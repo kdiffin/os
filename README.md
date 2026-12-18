@@ -29,20 +29,24 @@ Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
   - `system/greetd/config.toml` -> `/etc/greetd/config.toml` (VT7 `tuigreet` login -> `os-sway-session`)
   - `system/xorg/30-touchpad.conf` -> `/etc/X11/xorg.conf.d/30-touchpad.conf` (`libinput` tap-to-click for Xorg fallback)
 - `config/`: Configuration files for `bash`, `doom`, `dunst`, `ghostty`, `git`, `gtk-3.0`, `gtk-4.0`, `i3`, `i3status`, `nvim`, `sway`, `theme`, `tmux`, `wallpaper`, and `xinit`.
-- `bin/`: Personal shell scripts, added to `PATH` by `.bashrc`:
-  - `os`: Unified CLI dispatcher (`os status`, `os fetch`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, `os apply <target>`).
-  - `obsidian`: Launches Flatpak Obsidian with native Wayland flags on Sway.
-  - `os-emacs-apply`: Installs `emacs-pgtk` + `libvterm-devel`, clones/syncs Doom Emacs, and verifies Void themes.
-  - `os-lock`: Theme-aware `swaylock` (Wayland) / `i3lock` (X11) screen lock with Void dark and light images.
-  - `os-login-apply`: Installs and enables `greetd` + `tuigreet` boot login on VT7.
-  - `os-map`: Launches the Go system dependency map web app on `http://127.0.0.1:8080`.
-  - `os-power-apply`: Installs and activates `tlp`, `thermald`, and `zramen`.
-  - `os-reconcile`: Checks symlinks, detects drift, and commits dotfiles safely.
-  - `os-sway-apply`: Installs and activates Sway/Wayland, PipeWire + WirePlumber + ALSA, Bluetooth (`bluez`), XDG portals, emoji fonts, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP.
-  - `os-sway-session`: Wayland session wrapper invoked by `greetd` (`dbus-run-session sway`).
-  - `os-sys-apply`: Installs Kubernetes, load-testing, RPC, and eBPF tools and verifies `docker`.
-  - `os-theme`: Switches Void dark and Plan 9 light themes live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4, `gsettings`, and `bash`.
-- `web/`: Go static web app that renders the system dependency map (`os-map`).
+- `scripts/`: Modular Bash scripts (`*.sh`):
+  - `os.sh`: Unified CLI dispatcher (`os status`, `os fetch`, `os bt`, `os theme`, `os lock`, `os map`, `os reconcile`, `os apply <target>`).
+  - `obsidian.sh`: Launches Flatpak Obsidian with native Wayland flags on Sway.
+  - `os-emacs-apply.sh`: Installs `emacs-pgtk` + `libvterm-devel`, clones/syncs Doom Emacs, and verifies Void themes (`os apply emacs`).
+  - `os-lock.sh`: Theme-aware `swaylock` (Wayland) / `i3lock` (X11) screen lock with Void dark and light images (`os lock`).
+  - `os-login-apply.sh`: Installs and enables `greetd` + `tuigreet` boot login on VT7 (`os apply login`).
+  - `os-map.sh`: Launches the Go system dependency map web app on `http://127.0.0.1:8080` (`os map`).
+  - `os-power-apply.sh`: Installs and activates `tlp`, `thermald`, and `zramen` (`os apply power`).
+  - `os-reconcile.sh`: Checks symlinks, detects drift, and commits dotfiles safely (`os reconcile`).
+  - `os-sway-apply.sh`: Installs and activates Sway/Wayland, PipeWire + WirePlumber + ALSA, Bluetooth (`bluez`), XDG portals, emoji fonts, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP (`os apply sway`).
+  - `os-sway-session.sh`: Wayland session wrapper invoked by `greetd` (`dbus-run-session sway`).
+  - `os-sys-apply.sh`: Installs Kubernetes, load-testing, RPC, and eBPF tools and verifies `docker` (`os apply sys`).
+  - `os-theme.sh`: Switches Void dark and Plan 9 light themes live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4, `gsettings`, and `bash` (`os theme`).
+- `bin/`: Clean `PATH` entrypoints (relative symlinks to `../scripts/*.sh`), added to `PATH` by `.bashrc`:
+  - `bin/os` -> `../scripts/os.sh`
+  - `bin/obsidian` -> `../scripts/obsidian.sh`
+  - `bin/os-sway-session` -> `../scripts/os-sway-session.sh`
+- `web/`: Go static web app that renders the system dependency map (`os map`).
 - `private/`: Local folder for secrets, keys, and `rclone.conf`. Git ignores this folder.
 
 ## Setup on a Fresh Void Linux Install
@@ -67,7 +71,7 @@ One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsid
 - `Super + Shift + q`: Close focused window.
 - `Super + Shift + s` / `Print`: Copy selected area or full screen to clipboard (`grim` + `slurp` + `wl-copy`).
 - `Super + Shift + n`: Toggle `gammastep` night light (`4000K`).
-- `Super + Shift + x`: Lock screen (`os-lock` -> `swaylock`).
+- `Super + Shift + x`: Lock screen (`os lock` -> `swaylock`).
 - `Super + h/j/k/l` / `Super + Shift + h/j/k/l`: Focus or move windows.
 - `Super + b` / `Super + v` / `Super + e`: Split horizontal, vertical, or toggle split.
 - `Super + 1..9` / `Super + Shift + 1..9`: Switch or move window to workspace.
@@ -84,11 +88,11 @@ One command reproduces the entire OS, including Sway, PipeWire, Bluetooth, Obsid
 
 ## Terminal, Editors, and Shell Defaults
 
-- **Ghostty** (`config/ghostty/config`): Minimal Void dark (`#242424`) and Plan 9 light (`#efefea`) themes switched via `os-theme`, no titlebar, no tabs.
+- **Ghostty** (`config/ghostty/config`): Minimal Void dark (`#242424`) and Plan 9 light (`#efefea`) themes switched via `os theme`, no titlebar, no tabs.
 - **Bash** (`config/bash/.bashrc`): Minimal Void prompt with trimmed path, git branch, dirty flag (`*`), exit status color on `›`, `stty -ixon` so `Ctrl+S` works in `nvim`, and tab completion for `os`.
 - **Neovim 0.13** (`config/nvim/init.lua`, `config/nvim/lua/lsp.lua`): Stock zero-plugin setup with floating `fzf`/`rg` pickers (`Space Space`, `Space /`), floating terminal (`Ctrl+/`), `Ctrl+s` save, Wayland/X11 async clipboard (`wl-copy`/`xclip`), and native LSP (`gopls`, `clangd`, `pyright`, `yaml-language-server`, `markdown-oxide`, `bash-language-server`, `lua-language-server`).
-- **Doom Emacs** (`config/doom/`): Native Wayland GUI `emacs-pgtk` with Void dark/light themes synced by `os-theme`, Eglot wired to Void LSP binaries, Org-mode + Org-babel, Magit, and `vterm`.
-- **Theme Switcher** (`os theme` / `bin/os-theme`): Run `os theme toggle` to switch Void dark and Plan 9 light live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4 (`config/gtk-3.0/`, `config/gtk-4.0/`, `gsettings`), and `bash`.
+- **Doom Emacs** (`config/doom/`): Native Wayland GUI `emacs-pgtk` with Void dark/light themes synced by `os theme`, Eglot wired to Void LSP binaries, Org-mode + Org-babel, Magit, and `vterm`.
+- **Theme Switcher** (`os theme` / `scripts/os-theme.sh`): Run `os theme toggle` to switch Void dark and Plan 9 light live across Sway, `i3`, `i3status`, Ghostty, `dunst`, `tmux`, Neovim, Doom Emacs, GTK 3/4 (`config/gtk-3.0/`, `config/gtk-4.0/`, `gsettings`), and `bash`.
 - **Shell tools**:
   - `Ctrl+R`: Fuzzy command history search (`fzf`).
   - `Ctrl+T`: Fuzzy file search (`fzf` + `fd`).

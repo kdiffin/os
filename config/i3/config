@@ -14,10 +14,10 @@ bindsym $mod+Return exec ghostty
 bindsym Control+Shift+b exec --no-startup-id chromium
 bindsym $mod+Shift+q kill
 
-# Screenshots (maim + xclip) & lock screen (os-lock)
+# Screenshots (maim + xclip) & lock screen (os lock)
 bindsym $mod+Shift+s exec --no-startup-id sh -c 'maim -s | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Selection copied to clipboard"'
 bindsym Print exec --no-startup-id sh -c 'maim | xclip -selection clipboard -t image/png && notify-send "Screenshot" "Screen copied to clipboard"'
-bindsym $mod+Shift+x exec --no-startup-id $HOME/os/bin/os-lock
+bindsym $mod+Shift+x exec --no-startup-id $HOME/os/bin/os lock
 
 # Media & brightness keys
 bindsym XF86AudioRaiseVolume exec --no-startup-id pamixer -i 5
@@ -88,5 +88,5 @@ default_border pixel 1
 default_floating_border pixel 1
 hide_edge_borders smart
 
-# Theme (wallpaper, dmenu, window colors, bar; switched via os-theme)
+# Theme (wallpaper, dmenu, window colors, bar; switched via os theme)
 include ~/.config/i3/theme.conf

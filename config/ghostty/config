@@ -17,7 +17,7 @@ confirm-close-surface = false
 resize-overlay = never
 mouse-hide-while-typing = true
 
-# Theme colors (switched via os-theme)
+# Theme colors (switched via os theme)
 config-file = ?theme.conf
 
 # Cursor & shell integration

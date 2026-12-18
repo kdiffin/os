@@ -33,7 +33,7 @@ Read this file before you change the system.
 
 - Store XDG configs in `config/<app>/`. `bootstrap.sh` links each folder to `~/.config/<app>`.
 - Store home dotfiles in `config/bash/` and `config/xinit/`. `bootstrap.sh` links them to `~`.
-- Store personal scripts in `bin/`. `config/bash/.bashrc` adds `~/os/bin` to `PATH`.
+- Store personal Bash scripts in `scripts/<name>.sh`. Keep `bin/` clean with relative symlinks only for top-level entrypoints (`bin/os`, `bin/obsidian`, `bin/os-sway-session`). `config/bash/.bashrc` adds `~/os/bin` to `PATH`.
 - Run `./bootstrap.sh --links` to refresh symlinks without reinstalling packages.
 
 ## Rules

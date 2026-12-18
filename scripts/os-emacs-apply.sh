@@ -3,11 +3,12 @@
 set -euo pipefail
 
 if [[ "${EUID}" -eq 0 ]]; then
-    echo "error: run os-emacs-apply as your normal user (it invokes sudo only for xbps-install)" >&2
+    echo "error: run 'os apply emacs' as your normal user (it invokes sudo only for xbps-install)" >&2
     exit 1
 fi
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 EMACS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/emacs"
 EMACS_PKGS=(emacs-pgtk libvterm-devel)
 

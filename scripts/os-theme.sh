@@ -2,11 +2,12 @@
 # Switch between dark (Void gray) and light (Plan 9 / Void paper) themes.
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 THEME_FILE="$REPO_DIR/config/theme/current"
 
 usage() {
-    echo "Usage: os-theme [dark|light|toggle|status]" >&2
+    echo "Usage: os theme [dark|light|toggle|status]" >&2
     exit 1
 }
 

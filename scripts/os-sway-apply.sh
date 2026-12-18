@@ -3,11 +3,12 @@
 set -euo pipefail
 
 if [[ "${EUID}" -eq 0 ]]; then
-    echo "error: run os-sway-apply as your normal user (it invokes sudo only where needed)" >&2
+    echo "error: run 'os apply sway' as your normal user (it invokes sudo only where needed)" >&2
     exit 1
 fi
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 
 SWAY_PKGS=(
     sway

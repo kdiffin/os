@@ -35,7 +35,7 @@ const NODES = [
   {
     id: "bluetooth", layer: "init", name: "bluez (bluetoothd)", role: "bluetooth daemon",
     desc: "BlueZ Bluetooth stack supervised by runit and controlled from the CLI with os bt and bluetoothctl.",
-    config: "~/os/runit/services.txt & ~/os/bin/os",
+    config: "~/os/runit/services.txt & ~/os/scripts/os.sh",
     keys: ["os bt", "os bt on", "os bt scan", "os bt off"],
     deps: ["runit", "dbus"],
     pkg: "bluez"
@@ -52,7 +52,7 @@ const NODES = [
     id: "power", layer: "init", name: "tlp + thermald + zramen", role: "zero-lag power & zram",
     desc: "Tuned laptop power stack: zero-lag TLP (CPU_BOOST_ON_BAT=1, balance_performance on AC and battery), Intel thermald, and zramen compressed swap.",
     config: "~/os/system/tlp/99-void-minimal.conf -> /etc/tlp.d/99-void-minimal.conf",
-    keys: ["os-power-apply", "sudo tlp-stat -b", "swapon --show"],
+    keys: ["os apply power", "sudo tlp-stat -b", "swapon --show"],
     deps: ["runit"],
     pkg: "tlp"
   },
@@ -69,20 +69,20 @@ const NODES = [
     id: "greetd", layer: "display", name: "greetd + tuigreet", role: "boot login (VT7)",
     desc: "Minimal TUI boot login on VT7 (keeps TTY1-TTY6 as rescue consoles); launches os-sway-session on login.",
     config: "~/os/system/greetd/config.toml -> /etc/greetd/config.toml",
-    keys: ["os-login-apply", "Ctrl+Alt+F7 (greeter)", "Ctrl+Alt+F1..F6 (TTY)"],
+    keys: ["os apply login", "Ctrl+Alt+F7 (greeter)", "Ctrl+Alt+F1..F6 (TTY)"],
     deps: ["runit", "dbus"],
     pkg: "greetd"
   },
   {
     id: "swaysession", layer: "display", name: "os-sway-session", role: "wayland session entry",
     desc: "Exports Wayland environment variables (XDG_CURRENT_DESKTOP=sway, Ozone, SDL, Mozilla) and runs dbus-run-session sway.",
-    config: "~/os/bin/os-sway-session",
+    config: "~/os/scripts/os-sway-session.sh (bin/os-sway-session)",
     keys: ["os-sway-session"],
     deps: ["greetd", "dbus"]
   },
   {
     id: "sway", layer: "display", name: "sway (wayland)", role: "tiling compositor",
-    desc: "Native Wayland tiling compositor with 1px borders, libinput touchpad tap-to-click, swaybg wallpaper, XWayland, XDG portals, and theme.conf switched by os-theme.",
+    desc: "Native Wayland tiling compositor with 1px borders, libinput touchpad tap-to-click, swaybg wallpaper, XWayland, XDG portals, and theme.conf switched by os theme.",
     config: "~/os/config/sway/config -> ~/.config/sway/config",
     keys: ["Super+Return ghostty", "Super+d wmenu-run", "Ctrl+Shift+b chromium", "Super+Shift+r reload"],
     deps: ["swaysession", "pipewire"],
@@ -99,9 +99,9 @@ const NODES = [
 
   // Layer 2: desktop utilities attached to sway
   {
-    id: "ostheme", layer: "desktop", name: "os-theme", role: "Void dark / Plan 9 light",
+    id: "ostheme", layer: "desktop", name: "os theme", role: "Void dark / Plan 9 light",
     desc: "Switches Void dark (#242424) and Plan 9 light (#efefea) live across Sway, i3, i3status, Ghostty, dunst, tmux, Neovim, Doom Emacs, GTK 3/4, gsettings, and bash.",
-    config: "~/os/bin/os-theme, ~/os/config/theme/current & ~/os/config/gtk-{3,4}.0/",
+    config: "~/os/scripts/os-theme.sh, ~/os/config/theme/current & ~/os/config/gtk-{3,4}.0/",
     keys: ["os theme toggle", "os theme dark", "os theme light", "os theme status"],
     deps: ["sway"]
   },
@@ -115,7 +115,7 @@ const NODES = [
   },
   {
     id: "i3status", layer: "desktop", name: "i3status", role: "bottom status bar",
-    desc: "Minimal bottom bar showing Wi-Fi, volume, battery, memory, and clock (dark/light via os-theme).",
+    desc: "Minimal bottom bar showing Wi-Fi, volume, battery, memory, and clock (dark/light via os theme).",
     config: "~/os/config/i3status/config -> ~/.config/i3status/config",
     keys: ["Super+Shift+r (reload bar)"],
     deps: ["sway", "networkmanager", "pipewire", "ostheme"],
@@ -123,7 +123,7 @@ const NODES = [
   },
   {
     id: "dunst", layer: "desktop", name: "dunst", role: "notifications",
-    desc: "Sharp-cornered notification daemon for notify-send alerts (reloaded live by os-theme).",
+    desc: "Sharp-cornered notification daemon for notify-send alerts (reloaded live by os theme).",
     config: "~/os/config/dunst/dunstrc -> ~/.config/dunst/dunstrc",
     keys: ["notify-send 'Title' 'Body'"],
     deps: ["sway", "dbus", "ostheme"],
@@ -131,9 +131,9 @@ const NODES = [
   },
   {
     id: "oslock", layer: "desktop", name: "swaylock + swayidle", role: "lock & idle power",
-    desc: "Theme-aware os-lock wrapper using swaylock (Wayland) or i3lock (X11) with Void dark/light images, plus swayidle auto-lock (5m), display off (10m), and before-sleep lock.",
-    config: "~/os/bin/os-lock & ~/os/config/sway/config",
-    keys: ["Super+Shift+x", "os-lock"],
+    desc: "Theme-aware os lock wrapper using swaylock (Wayland) or i3lock (X11) with Void dark/light images, plus swayidle auto-lock (5m), display off (10m), and before-sleep lock.",
+    config: "~/os/scripts/os-lock.sh & ~/os/config/sway/config",
+    keys: ["Super+Shift+x", "os lock"],
     deps: ["sway", "ostheme"],
     pkg: "swaylock"
   },
@@ -165,7 +165,7 @@ const NODES = [
   // Layer 3: terminal & shell
   {
     id: "ghostty", layer: "terminal", name: "ghostty", role: "gpu terminal",
-    desc: "Minimal GPU terminal with Void dark / Plan 9 light theme.conf, no titlebar, and live reload via os-theme.",
+    desc: "Minimal GPU terminal with Void dark / Plan 9 light theme.conf, no titlebar, and live reload via os theme.",
     config: "~/os/config/ghostty/config -> ~/.config/ghostty/config",
     keys: ["Super+Return", "Ctrl+Shift+, (reload)"],
     deps: ["sway", "ostheme"],
@@ -231,9 +231,9 @@ const NODES = [
   },
   {
     id: "emacs", layer: "cli", name: "doom emacs (pgtk)", role: "native wayland gui editor",
-    desc: "Native Wayland GUI Doom Emacs (emacs-pgtk) with Void dark/light themes synced by os-theme, Eglot LSP, Org-babel, Magit, and vterm.",
+    desc: "Native Wayland GUI Doom Emacs (emacs-pgtk) with Void dark/light themes synced by os theme, Eglot LSP, Org-babel, Magit, and vterm.",
     config: "~/os/config/doom/ -> ~/.config/doom/ & ~/.config/emacs/",
-    keys: ["os-emacs-apply", "SPC . (files)", "SPC / (rg)", "SPC g g (magit)", "SPC o t (vterm)"],
+    keys: ["os apply emacs", "SPC . (files)", "SPC / (rg)", "SPC g g (magit)", "SPC o t (vterm)"],
     deps: ["sway", "rg", "lsp", "ostheme"],
     pkg: "emacs-pgtk"
   },
@@ -248,7 +248,7 @@ const NODES = [
   {
     id: "k3d", layer: "cli", name: "k3d + kubectl + k9s", role: "local k8s cluster",
     desc: "Local Kubernetes in Docker with k3d, kubectl, k9s TUI, helm, stern, kustomize, and k/kgp/kgs/kga bash aliases.",
-    config: "~/os/bin/os-sys-apply & ~/os/packages/xbps.txt",
+    config: "~/os/scripts/os-sys-apply.sh & ~/os/packages/xbps.txt",
     keys: ["k3d cluster create dev --agents 1 --wait", "k9s", "k / kgp / kgs / kga"],
     deps: ["docker", "bash"],
     pkg: "k3d"
@@ -256,15 +256,15 @@ const NODES = [
   {
     id: "ebpf", layer: "cli", name: "bpftrace + perf", role: "eBPF & systems tracing",
     desc: "Kernel and systems observability stack: bpftrace, bpftool, perf, valgrind, wireshark, vegeta, hey, hyperfine, iperf3, fio, grpcurl, buf.",
-    config: "~/os/bin/os-sys-apply & ~/os/packages/xbps.txt",
+    config: "~/os/scripts/os-sys-apply.sh & ~/os/packages/xbps.txt",
     keys: ["sudo bpftrace -e '...'", "perf top", "hyperfine <cmd>"],
     deps: ["bash"],
     pkg: "bpftrace"
   },
   {
     id: "obsidian", layer: "cli", name: "obsidian (flatpak)", role: "notes vault",
-    desc: "User-scoped Flatpak install launched via ~/os/bin/obsidian with native Wayland Ozone flags on Sway.",
-    config: "~/os/bin/obsidian (md.obsidian.Obsidian)",
+    desc: "User-scoped Flatpak install launched via ~/os/scripts/obsidian.sh (bin/obsidian) with native Wayland Ozone flags on Sway.",
+    config: "~/os/scripts/obsidian.sh (md.obsidian.Obsidian)",
     keys: ["obsidian"],
     deps: ["sway", "dbus"],
     pkg: "flatpak"
@@ -274,7 +274,7 @@ const NODES = [
   {
     id: "oscli", layer: "dotfiles", name: "os CLI", role: "unified command hub",
     desc: "Unified CLI wrapper for status, fastfetch (os fetch), Bluetooth (os bt), themes, screen lock, system map, reconcile, and apply targets with bash completion.",
-    config: "~/os/bin/os & ~/os/config/bash/.bashrc",
+    config: "~/os/scripts/os.sh & ~/os/config/bash/.bashrc",
     keys: ["os help", "os status", "os fetch", "os bt", "os theme toggle", "os apply links"],
     deps: ["bash", "bluetooth", "ostheme", "reconcile", "osmap"]
   },
@@ -286,24 +286,24 @@ const NODES = [
     deps: ["git", "runit"]
   },
   {
-    id: "osswayapply", layer: "dotfiles", name: "os-sway-apply", role: "sway migration script",
+    id: "osswayapply", layer: "dotfiles", name: "os apply sway", role: "sway migration script",
     desc: "Installs Sway/Wayland, PipeWire+ALSA, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and tuned TLP on an existing install.",
-    config: "~/os/bin/os-sway-apply",
-    keys: ["os-sway-apply", "sudo reboot"],
+    config: "~/os/scripts/os-sway-apply.sh",
+    keys: ["os apply sway", "sudo reboot"],
     deps: ["bootstrap", "bash"]
   },
   {
-    id: "reconcile", layer: "dotfiles", name: "os-reconcile", role: "drift & sync loop",
+    id: "reconcile", layer: "dotfiles", name: "os reconcile", role: "drift & sync loop",
     desc: "Checks symlinks, detects package/service drift, and commits dotfiles safely to ~/os.",
-    config: "~/os/bin/os-reconcile",
-    keys: ["os-reconcile --status", "os-reconcile --sync", "os-reconcile --watch"],
+    config: "~/os/scripts/os-reconcile.sh",
+    keys: ["os reconcile --status", "os reconcile --sync", "os reconcile --watch"],
     deps: ["bootstrap", "git", "bash"]
   },
   {
-    id: "osmap", layer: "dotfiles", name: "os-map", role: "Go system-map app",
+    id: "osmap", layer: "dotfiles", name: "os map", role: "Go system-map app",
     desc: "Zero-dependency Go stdlib web app showing live xbps, runit, symlink, and /etc config state.",
-    config: "~/os/bin/os-map & ~/os/web/",
-    keys: ["os-map", "http://127.0.0.1:8080"],
+    config: "~/os/scripts/os-map.sh & ~/os/web/",
+    keys: ["os map", "http://127.0.0.1:8080"],
     deps: ["bash"],
     pkg: "go"
   },
@@ -334,18 +334,18 @@ const SERVICE_ROLES = {
 };
 
 const SCRIPT_ROLES = {
-  os: "unified CLI dispatcher (status, fetch, bt, theme, lock, map, reconcile, apply)",
-  obsidian: "launch Flatpak Obsidian with native Wayland flags on Sway",
-  "os-emacs-apply": "install native Wayland emacs-pgtk + libvterm-devel and sync Doom Emacs",
-  "os-lock": "theme-aware swaylock (Wayland) / i3lock (X11) lockscreen wrapper",
-  "os-login-apply": "install and enable greetd + tuigreet boot login on VT7",
-  "os-map": "launch this Go system-map web app on 127.0.0.1:8080",
-  "os-power-apply": "install and activate tuned TLP, thermald, and zramen power stack",
-  "os-reconcile": "verify symlinks, detect drift, and sync dotfiles to git",
-  "os-sway-apply": "install Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and TLP",
-  "os-sway-session": "Wayland session wrapper launched by greetd (dbus-run-session sway)",
-  "os-sys-apply": "install systems/k8s/eBPF stack and verify docker",
-  "os-theme": "switch Void dark / Plan 9 light live across Sway, i3, Ghostty, dunst, tmux, Neovim, Doom Emacs, GTK 3/4, gsettings, and bash"
+  os: "unified CLI dispatcher (status, fetch, bt, theme, lock, map, reconcile, apply) — linked at bin/os",
+  obsidian: "launch Flatpak Obsidian with native Wayland flags on Sway — linked at bin/obsidian",
+  "os-emacs-apply": "install native Wayland emacs-pgtk + libvterm-devel and sync Doom Emacs (os apply emacs)",
+  "os-lock": "theme-aware swaylock (Wayland) / i3lock (X11) lockscreen wrapper (os lock)",
+  "os-login-apply": "install and enable greetd + tuigreet boot login on VT7 (os apply login)",
+  "os-map": "launch this Go system-map web app on 127.0.0.1:8080 (os map)",
+  "os-power-apply": "install and activate tuned TLP, thermald, and zramen power stack (os apply power)",
+  "os-reconcile": "verify symlinks, detect drift, and sync dotfiles to git (os reconcile)",
+  "os-sway-apply": "install Sway/Wayland, PipeWire, Bluetooth, portals, emoji, VA-API, emacs-pgtk, greetd, and TLP (os apply sway)",
+  "os-sway-session": "Wayland session wrapper launched by greetd (dbus-run-session sway) — linked at bin/os-sway-session",
+  "os-sys-apply": "install systems/k8s/eBPF stack and verify docker (os apply sys)",
+  "os-theme": "switch Void dark / Plan 9 light live across Sway, i3, Ghostty, dunst, tmux, Neovim, Doom Emacs, GTK 3/4, gsettings, and bash (os theme)"
 };
 
 const nodeById = Object.fromEntries(NODES.map(n => [n.id, n]));
@@ -641,9 +641,10 @@ function renderServicesAndScripts() {
 
   const list = document.getElementById("scripts-list");
   const scripts = (liveState && liveState.scripts) || [];
-  list.innerHTML = scripts.map(name => `
-    <li><code>${name}</code> &mdash; <span class="muted">${SCRIPT_ROLES[name] || "personal script"}</span></li>
-  `).join("");
+  list.innerHTML = scripts.map(name => {
+    const key = name.replace(/\.sh$/, "");
+    return `<li><code>scripts/${name}</code> &mdash; <span class="muted">${SCRIPT_ROLES[key] || SCRIPT_ROLES[name] || "personal script"}</span></li>`;
+  }).join("");
 }
 
 function renderPackages() {

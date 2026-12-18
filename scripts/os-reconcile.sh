@@ -2,14 +2,15 @@
 # os-reconcile: Verify symlinks, detect config/package/service drift, and sync ~/os to git.
 set -euo pipefail
 
-REPO_DIR="${OS_REPO_DIR:-$HOME/os}"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="${OS_REPO_DIR:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
 MODE="status"
 DO_PUSH=false
 INTERVAL=300
 
 usage() {
     cat <<'EOF'
-Usage: os-reconcile [OPTIONS]
+Usage: os reconcile [OPTIONS]
 
 Options:
   --status           Check symlinks, git changes, and drift (default)

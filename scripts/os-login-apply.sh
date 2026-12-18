@@ -2,7 +2,8 @@
 # os-login-apply: Install and activate minimal greetd + tuigreet boot login on VT7.
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 GREETD_SRC="$REPO_DIR/system/greetd/config.toml"
 GREETD_DST="/etc/greetd/config.toml"
 

@@ -85,7 +85,7 @@ Log in as `kdiffin`.
 - `Super + Shift + q`: Close window
 - `Super + Shift + s` / `Print`: Copy selected area / full screen to clipboard (`grim` + `slurp` + `wl-copy`)
 - `Super + Shift + n`: Toggle `gammastep` night light (`4000K`)
-- `Super + Shift + x`: Lock screen (`os-lock` -> `swaylock`)
+- `Super + Shift + x`: Lock screen (`os lock` -> `swaylock`)
 - `Super + h/j/k/l`: Move focus
 - `Super + Shift + h/j/k/l`: Move window
 - `Super + b` / `Super + v`: Split next window side by side / stacked
@@ -120,7 +120,7 @@ Log in as `kdiffin`.
 - `ff` / `frg <text>`: Fuzzy find file or code (`rg`) and open in `nvim`
 - `ll` / `lt` / `catp` / `lg`: `eza` list, `eza` tree, `bat`, `lazygit`
 - `z <name>` / `zi`: Smart directory jump (`zoxide`)
-- `os help` / `os status`: Unified CLI help and live 1-screen system summary
+- `os help` / `os status`: Unified CLI help and live 1-screen system summary (scripts live in `scripts/*.sh`; `bin/` links only `os`, `obsidian`, and `os-sway-session`)
 - `os fetch [args...]`: Show system information with `fastfetch`
 - `os bt [on|off|status|scan|devices|connect|disconnect|ctl]`: Control Bluetooth and `rfkill`
 - `os theme [toggle|dark|light|status]`: Switch Void dark and Plan 9 light themes live (including GTK 3/4 and `gsettings`)
@@ -143,7 +143,7 @@ Zero-plugin config (`config/nvim/init.lua` and `config/nvim/lua/lsp.lua`) using 
 
 ## 9. Doom Emacs Quick Start (`emacs-pgtk`)
 
-Launch GUI Doom Emacs from `Super + d` (`emacs`) or run `emacs &`. It syncs Void dark and Plan 9 light themes live with `os-theme`.
+Launch GUI Doom Emacs from `Super + d` (`emacs`) or run `emacs &`. It syncs Void dark and Plan 9 light themes live with `os theme`.
 
 - `SPC .`: Find file
 - `SPC /`: Search project (`ripgrep`)
@@ -152,6 +152,6 @@ Launch GUI Doom Emacs from `Super + d` (`emacs`) or run `emacs &`. It syncs Void
 - `SPC g g`: Open Magit
 - `SPC o t` / `SPC o e`: Open `vterm` / `eshell`
 - `SPC h r r`: Reload Doom config
-- After editing `config/doom/init.el` or `packages.el`, run `~/.config/emacs/bin/doom sync` (or `os-emacs-apply`).
+- After editing `config/doom/init.el` or `packages.el`, run `~/.config/emacs/bin/doom sync` (or `os apply emacs`).
 
 See `REVIEW.md` for the change summary, config edit/reload map, and verification checklist.

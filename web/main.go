@@ -70,6 +70,10 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+		if *exportPath == "-" {
+			fmt.Println(string(data))
+			return
+		}
 		if err := os.WriteFile(*exportPath, data, 0o644); err != nil {
 			log.Fatal(err)
 		}
@@ -103,7 +107,7 @@ func collectState(repoDir, home string) SystemState {
 		Services:      parseServices(filepath.Join(repoDir, "runit", "services.txt")),
 		Links:         inspectLinks(repoDir, home),
 		SystemConfigs: inspectSystemConfigs(repoDir),
-		Scripts:       listScripts(filepath.Join(repoDir, "bin")),
+		Scripts:       listScripts(filepath.Join(repoDir, "scripts")),
 	}
 }
 
@@ -293,14 +297,17 @@ func inspectSystemConfigs(repoDir string) []SystemConfigInfo {
 	return out
 }
 
-func listScripts(binDir string) []string {
-	entries, err := os.ReadDir(binDir)
+func listScripts(scriptsDir string) []string {
+	entries, err := os.ReadDir(scriptsDir)
 	if err != nil {
 		return nil
 	}
 	var out []string
 	for _, e := range entries {
-		if !e.IsDir() {
+		if e.IsDir() {
+			continue
+		}
+		if strings.HasSuffix(e.Name(), ".sh") {
 			out = append(out, e.Name())
 		}
 	}

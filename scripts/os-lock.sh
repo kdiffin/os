@@ -2,7 +2,8 @@
 # Minimal Void-themed screen lock (dark #1c1c1c / Plan 9 light #e6e6e0).
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 theme="dark"
 for f in "$HOME/.config/theme/current" "$REPO_DIR/config/theme/current"; do
     [[ -r "$f" ]] && { read -r theme < "$f" || true; break; }

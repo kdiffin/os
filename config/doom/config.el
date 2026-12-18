@@ -12,7 +12,7 @@
       doom-serif-font (font-spec :family "DejaVu Serif" :size 10.0))
 
 ;; ---------------------------------------------------------------------------
-;; Theme synced with os-theme (~/.config/theme/current)
+;; Theme synced with os theme (~/.config/theme/current)
 ;; ---------------------------------------------------------------------------
 (defun void/read-os-theme-name ()
   "Read active theme mode from ~/.config/theme/current (\"dark\" or \"light\")."
@@ -35,7 +35,7 @@
 
 (defun void/apply-theme (&optional mode)
   "Apply void-dark or void-light theme live across all frames.
-Called interactively or from `os-theme' via `emacsclient -e'."
+Called interactively or from `os theme' via `emacsclient -e'."
   (interactive)
   (let* ((resolved (or mode (void/read-os-theme-name)))
          (theme (void/theme-symbol resolved))
@@ -54,7 +54,7 @@ Called interactively or from `os-theme' via `emacsclient -e'."
 
 (setq doom-theme (void/theme-symbol))
 
-;; Start an Emacs server in GUI sessions so `os-theme' and `emacsclient' work.
+;; Start an Emacs server in GUI sessions so `os theme' and `emacsclient' work.
 (add-hook 'after-init-hook
           (defun void/start-server-h ()
             (unless noninteractive

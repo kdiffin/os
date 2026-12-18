@@ -2,7 +2,8 @@
 # os-power-apply: Install and activate minimal power, thermal, and zram settings.
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPTS_DIR/.." && pwd)"
 TLP_SRC="$REPO_DIR/system/tlp/99-void-minimal.conf"
 TLP_DST="/etc/tlp.d/99-void-minimal.conf"
 

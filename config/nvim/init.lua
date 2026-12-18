@@ -36,9 +36,12 @@ for _, plugin in ipairs(disabled_plugins) do
   vim.g["loaded_" .. plugin] = 1
 end
 
--- Cap built-in matchparen search so fast scrolling never stalls on large files.
-vim.g.matchparen_timeout = 20
-vim.g.matchparen_insert_timeout = 20
+-- Replace stock synchronous matchparen (which runs twice per scroll on
+-- CursorMoved + WinScrolled) with a debounced wrapper around nvim.matchparen.
+vim.g.loaded_matchparen = 1
+vim.g.matchparen_timeout = 5
+vim.g.matchparen_insert_timeout = 5
+vim.g.matchparen_disable_cursor_hl = 0
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
@@ -87,6 +90,7 @@ opt.wildmenu = true
 opt.wildignore:append({ "*/.git/*", "*/node_modules/*" })
 opt.laststatus = 2
 opt.showmode = true
+opt.showcmd = false
 opt.fillchars = { eob = " " }
 
 -- Pure native C statusline (zero Lua or Vimscript evaluation per cursor move)
@@ -201,6 +205,78 @@ end
 
 -- Autocmds
 local augroup = vim.api.nvim_create_augroup("void_config", { clear = true })
+
+-- Debounced built-in matchparen (zero work during sustained 40 Hz scrolling)
+do
+  local mp = require("nvim.matchparen")
+  local mp_group = vim.api.nvim_create_augroup("matchparen", { clear = true })
+  local mp_timer = vim.uv.new_timer()
+  local mp_enabled = true
+
+  if mp_timer then
+    mp_timer:unref()
+  end
+
+  local function clear_match()
+    if vim.w.paren_hl_on == 1 then
+      mp.remove_matches()
+    end
+  end
+
+  local run_match = vim.schedule_wrap(function()
+    if mp_enabled then
+      pcall(mp.highlight_matching_pair)
+    end
+  end)
+
+  local function schedule_match()
+    clear_match()
+    if mp_enabled and mp_timer then
+      mp_timer:stop()
+      mp_timer:start(45, 0, run_match)
+    end
+  end
+
+  local function setup_matchparen_autocmds()
+    vim.api.nvim_clear_autocmds({ group = mp_group })
+    vim.api.nvim_create_autocmd(
+      { "CursorMoved", "CursorMovedI", "WinScrolled", "TextChanged", "TextChangedI" },
+      { group = mp_group, callback = schedule_match }
+    )
+    vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
+      group = mp_group,
+      callback = schedule_match,
+    })
+    vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave", "TextChangedP" }, {
+      group = mp_group,
+      callback = function()
+        if mp_timer then
+          mp_timer:stop()
+        end
+        clear_match()
+      end,
+    })
+  end
+
+  setup_matchparen_autocmds()
+
+  vim.api.nvim_create_user_command("NoMatchParen", function()
+    mp_enabled = false
+    if mp_timer then
+      mp_timer:stop()
+    end
+    vim.api.nvim_clear_autocmds({ group = mp_group })
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      mp.remove_matches(win)
+    end
+  end, { force = true })
+
+  vim.api.nvim_create_user_command("DoMatchParen", function()
+    mp_enabled = true
+    setup_matchparen_autocmds()
+    schedule_match()
+  end, { force = true })
+end
 
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   group = augroup,

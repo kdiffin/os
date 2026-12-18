@@ -1,10 +1,21 @@
 # Void Linux OS
 
-This repository stores the configuration for a minimal Void Linux (glibc) system.
-It uses `runit`, `greetd`, `sway` (Wayland), `Ghostty`, `Neovim`, Doom `Emacs` (`emacs-pgtk`), and `bash`.
-Fallback `i3` and `Xorg` configs remain in `config/i3/` and `config/xinit/`.
+This repo stores my dotfiles and startup for my Void Linux setup. The motivation behind this repository/config is to:
+
+- Show off my os config hehe.
+- Not use Systemd (bloat (that's why we use Void Linux with `runit`).
+- Be extremely performant, minimalistic and pleasent to use.
+- Be an agent-first way of configuring your operating system. (See how in the next bullet)
+- Have an single source of truth for configuration (this repository, everything is symlinked on the OS itself)
+    - This allows agents to iterate extremely fast on configuration and change / test things as needed.
+- Have an easy CLI tool to configure everything with one command: see `bin/os` - (features fetch, bluetooth integration, etc.)
+- Have a cohesive developer environment for my backend/systems/distributed systems endeavours (comes preinstalled with stuff like sshd, nmap, k8s, k3d, blah blah)
 
 ![Void Linux Sway Desktop](assets/desktop.png)
+
+> [!note] AI DISCLOSURE
+> The rest of this README and repository is mainly AI generated.
+> This repository is meant to be agent first and a way to boot void linux using a harness. I have successfully dialed my setup doing so.
 
 ## Table of Contents
 

@@ -11,6 +11,8 @@ This repo stores my dotfiles and startup for my Void Linux setup. The motivation
 - Have an easy CLI tool to configure everything with one command: see `bin/os` - (features fetch, bluetooth integration, etc.)
 - Have a cohesive developer environment for my backend/systems/distributed systems endeavours (comes preinstalled with stuff like sshd, nmap, k8s, k3d, blah blah)
 
+I use `Neovim` as my text editor, `Sway` as my window manager, `tmux` as my terminal multiplexer, and some [other cool stuff](./config/). You can see the config for them all under this repository.
+
 ![Void Linux Sway Desktop](assets/desktop.png)
 
 > [!NOTE] 

@@ -20,7 +20,6 @@ I use `Neovim` as my text editor, `Sway` as my window manager, `tmux` as my term
 
 <br />
 
-<img width="446" height="442" align="right" alt="image" src="https://github.com/user-attachments/assets/245faf27-c219-4081-af44-81058cb9e129" />
 
 `os map` and the `os` command
 
@@ -29,6 +28,10 @@ the `os` command is a CLI tool used to manage bluetooth, config reconcilliation 
 `os map` shows a map of all of important system utilities and packages installed on this machine. It's a nodep web server written in go that reads `xbps.txt` and other folders in this repo.
 
 <br clear="right" />
+
+<p align="center">
+  <img width="480" alt="os CLI output" src="https://github.com/user-attachments/assets/245faf27-c219-4081-af44-81058cb9e129" />
+</p>
 
 <p align="center">
   <img width="95%" alt="image" src="https://github.com/user-attachments/assets/9950784f-f219-47b9-9fae-5b6b1a63b7c4" />

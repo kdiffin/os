@@ -19,10 +19,10 @@ I use `Neovim` as my text editor, `Sway` as my window manager, `tmux` as my term
 `os map` and the `os` command
 
 the `os` command is a CLI tool used to manage bluetooth, config reconcilliation (`os reconcile`), fastfetch, theme (light dark etc), and core utils installation w/ configs (nvim, tmux sway etc.)
-<img width="892" height="884" alt="image" src="https://github.com/user-attachments/assets/245faf27-c219-4081-af44-81058cb9e129" />
+<img width="446" height="442" align="right" alt="image" src="https://github.com/user-attachments/assets/245faf27-c219-4081-af44-81058cb9e129" />
 
 `os map` shows a map of all of important system utilities and packages installed on this machine. It's a nodep web server written in go that reads `xbps.txt` and other folders in this repo.
-<img width="1406" height="702" alt="image" src="https://github.com/user-attachments/assets/9950784f-f219-47b9-9fae-5b6b1a63b7c4" />
+<img width="1406" height="702"  alt="image" src="https://github.com/user-attachments/assets/9950784f-f219-47b9-9fae-5b6b1a63b7c4" />
 <img width="1406" height="760" alt="image" src="https://github.com/user-attachments/assets/8866a2f7-6f2f-4ca3-a851-1ccd3de3d46a" />
 
 

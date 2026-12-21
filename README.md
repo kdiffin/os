@@ -5,15 +5,27 @@ This repo stores my dotfiles and startup for my Void Linux setup. The motivation
 - Show off my os config hehe.
 - Not use Systemd (bloat (that's why we use Void Linux with `runit`).
 - Be extremely performant, minimalistic and pleasent to use.
-- Be an agent-first way of configuring your operating system. (See how in the next bullet)
 - Have an single source of truth for configuration (this repository, everything is symlinked on the OS itself)
     - This allows agents to iterate extremely fast on configuration and change / test things as needed.
+- Eliminate configuration drift (`symlinks from repo and os reconcile`)
+- Be an agent-first way of configuring your operating system. (As mentioned previously)
 - Have an easy CLI tool to configure everything with one command: see `bin/os` - (features fetch, bluetooth integration, etc.)
 - Have a cohesive developer environment for my backend/systems/distributed systems endeavours (comes preinstalled with stuff like sshd, nmap, k8s, k3d, blah blah)
 
 I use `Neovim` as my text editor, `Sway` as my window manager, `tmux` as my terminal multiplexer, and some [other cool stuff](./config/). You can see the config for them all under this repository.
 
 ![Void Linux Sway Desktop](assets/desktop.png)
+
+`os map` and the `os` command
+
+the `os` command is a CLI tool used to manage bluetooth, config reconcilliation (`os reconcile`), fastfetch, theme (light dark etc), and core utils installation w/ configs (nvim, tmux sway etc.)
+<img width="892" height="884" alt="image" src="https://github.com/user-attachments/assets/245faf27-c219-4081-af44-81058cb9e129" />
+
+`os map` shows a map of all of important system utilities and packages installed on this machine. It's a nodep web server written in go that reads `xbps.txt` and other folders in this repo.
+<img width="1406" height="702" alt="image" src="https://github.com/user-attachments/assets/9950784f-f219-47b9-9fae-5b6b1a63b7c4" />
+<img width="1406" height="760" alt="image" src="https://github.com/user-attachments/assets/8866a2f7-6f2f-4ca3-a851-1ccd3de3d46a" />
+
+
 
 > [!NOTE] 
 > **AI DISCLOSURE:** The rest of this README and repository is mainly AI generated.

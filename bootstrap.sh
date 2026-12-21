@@ -103,6 +103,11 @@ echo "==> Installing Obsidian via Flatpak..."
 flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak --user install -y flathub md.obsidian.Obsidian
 
+if command -v uv >/dev/null 2>&1 && ! command -v rembg >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/rembg" ]]; then
+    echo "==> Installing rembg via uv..."
+    uv tool install "rembg[cpu,cli]"
+fi
+
 link_dotfiles
 
 if command -v emacs >/dev/null 2>&1; then

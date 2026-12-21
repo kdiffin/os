@@ -81,7 +81,7 @@ the `os` command is a CLI tool used to manage bluetooth, config reconcilliation 
   - `os-login-apply.sh`: Installs and enables `greetd` + `tuigreet` boot login on VT7 (`os apply login`).
   - `os-map.sh`: Launches the Go system dependency map web app on `http://127.0.0.1:8080` (`os map`).
   - `os-power-apply.sh`: Installs and activates `tlp`, `thermald`, and `zramen` (`os apply power`).
-  - `os-reconcile.sh`: Checks symlinks, detects drift, and commits dotfiles safely (`os reconcile`).
+  - `os-reconcile.sh`: Checks symlinks, warns on package/service drift without auto-editing manifests, and repairs links or commits dotfiles with `--sync` (`os reconcile`).
   - `os-sway-apply.sh`: Installs and activates Sway/Wayland, PipeWire + WirePlumber + ALSA, Bluetooth (`bluez`), XDG portals, emoji fonts, VA-API, `emacs-pgtk`, `greetd`, and tuned TLP (`os apply sway`).
   - `os-sway-session.sh`: Wayland session wrapper invoked by `greetd` (`dbus-run-session sway`).
   - `os-sys-apply.sh`: Installs Kubernetes, load-testing, RPC, and eBPF tools and verifies `docker` (`os apply sys`).

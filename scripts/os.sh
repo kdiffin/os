@@ -16,7 +16,7 @@ Commands:
   theme [mode]           Switch or check theme (dark|light|toggle|status)
   lock [args...]         Lock the screen (swaylock / i3lock)
   map [args...]          Start the Go system dependency map web app
-  reconcile [args...]    Check symlinks, drift, and git sync (--status|--sync|--push|--watch)
+  reconcile [args...]    Check symlinks, warn on drift, or --sync links & git (see 'os reconcile --help')
   apply <target>         Run an apply script (sway|emacs|power|login|sys|links)
   help                   Show this help
 EOF

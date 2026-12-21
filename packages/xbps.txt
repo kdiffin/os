@@ -1,4 +1,6 @@
 # Core & build
+void-repo-nonfree
+void-repo-multilib
 base-devel
 git
 github-cli
@@ -59,6 +61,7 @@ docker-compose
 go
 python3
 python3-pip
+uv
 nodejs
 cmake
 pkg-config
@@ -114,6 +117,8 @@ feh
 pamixer
 brightnessctl
 flatpak
+chromium
+obs
 font-misc-misc
 dejavu-fonts-ttf
 noto-fonts-ttf
@@ -126,6 +131,7 @@ neovim
 emacs-pgtk
 libvterm-devel
 lazygit
+onefetch
 bash-completion
 ripgrep
 fd

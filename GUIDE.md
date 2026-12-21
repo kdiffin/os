@@ -50,7 +50,7 @@ Log in as `kdiffin`.
    git clone https://github.com/kdiffin/os.git ~/os
    cd ~/os && ./bootstrap.sh
    ```
-   `bootstrap.sh` installs all packages, configures PipeWire + ALSA, copies `/etc/` configs (`greetd`, `tlp`, Xorg touchpad), enables all `runit` services (including `greetd` and `bluetoothd`), installs Flatpak Obsidian, links dotfiles, clones and builds Doom Emacs, and adds your user to `docker`, `video`, `audio`, and `input`.
+   `bootstrap.sh` installs all packages, configures PipeWire + ALSA, copies `/etc/` configs (`greetd`, `tlp`, Xorg touchpad), enables all `runit` services (including `greetd` and `bluetoothd`), installs Flatpak Obsidian and `uv` `rembg`, links dotfiles, clones and builds Doom Emacs, and adds your user to `docker`, `video`, `audio`, and `input`.
 3. Reboot:
    ```sh
    sudo reboot
@@ -125,7 +125,7 @@ Log in as `kdiffin`.
 - `os bt [on|off|status|scan|devices|connect|disconnect|ctl]`: Control Bluetooth and `rfkill`
 - `os theme [toggle|dark|light|status]`: Switch Void dark and Plan 9 light themes live (including GTK 3/4 and `gsettings`)
 - `os lock`: Lock screen with theme-aware Void lockscreen image
-- `os reconcile [--status|--sync|--push|--watch]`: Verify and sync dotfiles
+- `os reconcile [--status|--sync|--push|--watch]`: Check symlinks and warn on package/service drift; `--sync` repairs symlinks and commits `~/os` without editing `packages/xbps.txt` (see `os reconcile --help`)
 - `os apply <sway|emacs|power|login|sys|links>`: Run an apply script or refresh dotfile symlinks
 - `os map`: Start the Go system dependency map on `http://127.0.0.1:8080`
 

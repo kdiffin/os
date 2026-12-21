@@ -1,5 +1,8 @@
 # my dotfiles / config
 
+<p align="center">
+  <img src="assets/systemd.png" alt="systemd bad" width="85%" />
+<p>
 This repo stores my dotfiles and startup for my Void Linux setup. The motivation behind this repository/config is to:
 
 - Show off my os config hehe.

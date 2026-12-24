@@ -63,6 +63,11 @@ if [[ -f "$REPO_DIR/system/greetd/config.toml" ]]; then
     sudo install -Dm644 "$REPO_DIR/system/greetd/config.toml" /etc/greetd/config.toml
 fi
 
+if [[ -f "$REPO_DIR/system/NetworkManager/99-dns.conf" ]]; then
+    echo "==> Installing NetworkManager global DNS configuration..."
+    sudo install -Dm644 "$REPO_DIR/system/NetworkManager/99-dns.conf" /etc/NetworkManager/conf.d/99-dns.conf
+fi
+
 echo "==> Configuring PipeWire (WirePlumber, PulseAudio, and ALSA)..."
 sudo mkdir -p /etc/pipewire/pipewire.conf.d /etc/alsa/conf.d
 if [[ -f /usr/share/examples/wireplumber/10-wireplumber.conf ]]; then

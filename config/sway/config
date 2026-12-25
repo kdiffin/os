@@ -33,7 +33,7 @@ floating_modifier $mod normal
 
 # Terminal, browser & window close (wmenu-run launcher is in theme.conf)
 bindsym $mod+Return exec ghostty
-bindsym Control+Shift+b exec chromium --ozone-platform-hint=auto --enable-features=TouchpadOverscrollHistoryNavigation,WaylandWindowDecorations
+bindsym $mod+Shift+b exec chromium --ozone-platform-hint=auto --enable-features=TouchpadOverscrollHistoryNavigation,WaylandWindowDecorations
 bindsym $mod+Shift+q kill
 
 # Screenshots (grim + slurp + wl-copy), lock screen (os lock) & night light (gammastep)

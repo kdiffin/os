@@ -165,3 +165,7 @@ frg() {
 if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init bash)"
 fi
+
+export PATH=/home/kdiffin/bin:$PATH
+
+[[ -e "/home/kdiffin/lib/oracle-cli/lib/python3.14/site-packages/oci_cli/bin/oci_autocomplete.sh" ]] && source "/home/kdiffin/lib/oracle-cli/lib/python3.14/site-packages/oci_cli/bin/oci_autocomplete.sh"
